@@ -1,0 +1,5 @@
+
+000,player,media,tiro/atajada,regate/retencion,vision/reflejo,defensa,pase,salto,cabesazo,pasiva,capitan
+001,elias vinter,71,70,82,74,60,70,72,70,none,none
+002,riku matsuda,65,60,60,70,60,65,55,60,none,none
+003,ener valencia,75,80,74,75,75,66,75,78,none,none
