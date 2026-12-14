@@ -8,6 +8,8 @@
   --azul-osc: #1d4ed8;
   --rojo: #ef4444;
   --rojo-osc: #b91c1c;
+  /* segundo color de la remera y el color del texto encima del primero (lo cambia la equipacion) */
+  --azul-2: #f3f4f6; --rojo-2: #f3f4f6; --azul-txt: #fff; --rojo-txt: #fff;
   --cesped: #2f7d3b;
   --cesped-2: #2a7135;
   --linea: rgba(255, 255, 255, .55);
@@ -41,8 +43,8 @@ body {
 }
 .marcador { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 18px; }
 .marcador small { font-weight: 400; color: var(--suave); font-size: 12px; }
-.equipo.azul { color: var(--azul); }
-.equipo.rojo { color: var(--rojo); }
+.equipo.azul { color: var(--azul-letra, var(--azul)); }
+.equipo.rojo { color: var(--rojo-letra, var(--rojo)); }
 .goles {
   background: #0b0f14; border: 1px solid var(--borde);
   padding: 4px 14px; border-radius: 8px; font-variant-numeric: tabular-nums; font-size: 22px;
@@ -64,37 +66,114 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ---------- layout ---------- */
-/* tres zonas: cancha | opciones + mesa | consola */
+/*
+ * Tres columnas:
+ *   cancha (arriba) + toma de decisiones en horizontal (abajo)
+ *   mesa (arriba) + zona extra para mas adelante (abajo)
+ *   consola angosta con "que paso" (todo el alto)
+ */
 body { display: flex; flex-direction: column; height: 100vh; }
 .barra { flex: none; }
 .layout {
   flex: 1; min-height: 0;
   display: grid;
-  grid-template-columns: minmax(300px, 420px) minmax(360px, 1fr) minmax(280px, 340px);
-  gap: 16px;
-  padding: 16px;
+  /* el ancho de la cancha sale del alto de la fila de arriba (la cancha es 4:5) */
+  grid-template-columns: max(min(calc(((100vh - 112px) * .72 - 40px) * .8 + 8px), 42vw), 36vw) minmax(0, 1fr) clamp(210px, 15vw, 270px);
+  grid-template-rows: minmax(0, 72fr) minmax(0, 28fr);
+  grid-template-areas: "cancha mesa consola" "decision extra consola";
+  gap: 12px;
+  padding: 12px;
 }
-.cancha-col, .centro-col, .consola { min-height: 0; min-width: 0; overflow: auto; }
-.cancha-col { padding: 0 2px; }
+.cancha-col { grid-area: cancha; }
+.centro-col { grid-area: mesa; }
+.decision { grid-area: decision; }
+.consola { grid-area: consola; }
+.extra { grid-area: extra; border: 1px dashed rgba(255,255,255,.1); border-radius: 14px; }
+.cancha-col, .centro-col, .consola, .decision { min-height: 0; min-width: 0; overflow: auto; }
+.cancha-col { container-type: size; display: flex; align-items: center; overflow: hidden; }
+/* las caras se ven mejor grandes: la ficha crece con la cancha (una casilla es 1/4 del ancho), de 56 a 74 px (la chica, 85%) */
+.cancha-col .cancha-wrap { --ficha: clamp(56px, calc(min(100cqw, (100cqh - 40px) * .8) * .13), 74px); --ficha-chica: calc(var(--ficha) * .85); }
+/* la cancha se agranda hasta tocar arriba y abajo (o los costados, lo que llegue primero) */
+.cancha-col .cancha-wrap { width: min(100%, (100cqh - 40px) * .8); margin: 0 auto; }
 .centro-col { display: flex; flex-direction: column; overflow: hidden; }
-.consola { display: flex; flex-direction: column; gap: 12px; }
-.opciones-zona { flex: none; }
-.consola .tarjeta { padding: 12px; }
-.consola .eventos li { font-size: 13px; }
+.consola { display: flex; flex-direction: column; gap: 10px; }
+.consola .tarjeta { padding: 10px; }
+.consola .eventos li { font-size: 12.5px; }
+.consola details.tarjeta summary { font-size: 13px; }
+.consola .t-lados { grid-template-columns: 1fr; }
+.consola .vs { justify-self: center; }
+
+/* ---------- toma de decisiones: todo en horizontal ---------- */
+/*
+ * Los bloques se apilan de arriba a abajo y cuando llegan al fondo pasan a la columna siguiente,
+ * asi la toma de decisiones se lee de izquierda a derecha (con scroll horizontal si no entra).
+ */
+.decision { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.decision .rol { flex: none; margin: 0; padding: 4px 10px; font-size: 13px; }
+.decision #acciones {
+  flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden;
+  display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 6px 10px;
+}
+.decision #acciones > * { flex: none; width: 220px; max-height: 100%; overflow: auto; margin: 0; }
+.decision #acciones > h2 { font-size: 14px; overflow: visible; }
+.decision #acciones > .sub { margin: 0; order: 5; }
+/* primero las jugadas, despues el texto que las explica */
+.decision #acciones > .btn-disparar { order: 1; }
+.decision #acciones .opciones, .decision #acciones .opciones > * { order: 2; }
+.decision #acciones > .btn-avanzar { order: 3; }
+/* cada jugada es su propio bloque (la lista no agrupa) */
+.decision #acciones .opciones { display: contents; }
+.decision #acciones .opciones > * { flex: none; width: 220px; }
+.decision #acciones > .btn-avanzar, .decision #acciones > .btn-disparar, .decision #acciones > .presionar { margin: 0; }
+.decision #acciones > .btn-sec, .decision #acciones > .btn-prim { width: auto; align-self: flex-start; }
+.decision #acciones .acciones-def { width: 440px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; overflow: visible; }
+.decision #acciones .energia-ctrl, .decision #acciones .aviso-encima, .decision #acciones .ayuda-def { margin: 0; }
+.decision #acciones .sub-titulo { margin: 0; }
+.decision #acciones .pad { width: 260px; margin: 0; }
+.decision #acciones .grilla-corner { width: 280px; margin: 0; }
+
 @media (max-width: 1100px) {
   body { height: auto; }
-  /* angosto: cancha y opciones arriba, la mesa abajo a todo el ancho */
-  .layout { grid-template-columns: minmax(280px, 420px) minmax(280px, 1fr); grid-template-areas: "cancha consola" "mesa mesa"; }
-  .cancha-col { grid-area: cancha; }
-  .consola { grid-area: consola; }
-  .centro-col { grid-area: mesa; }
-  .cancha-col, .centro-col, .consola { overflow: visible; }
-  .mesa-cartas { align-items: stretch; }
-  .pcard { max-height: none; }
+  /* angosto: cancha y consola arriba; abajo decisiones, mesa y la zona extra a todo el ancho */
+  .layout { grid-template-columns: minmax(280px, 1fr) minmax(220px, 300px); grid-template-rows: auto; grid-template-areas: "cancha consola" "decision decision" "mesa mesa" "extra extra"; }
+  .cancha-col, .centro-col, .consola, .decision { overflow: visible; }
+  .cancha-col { container-type: normal; display: block; }
+  .cancha-col .cancha-wrap { width: auto; max-width: 560px; }
+  .centro-col { height: 460px; }
+  .extra { min-height: 100px; }
+  .decision #acciones { display: flex; flex-direction: column; flex-wrap: nowrap; overflow: visible; }
+  .decision #acciones > * { width: auto; max-height: none; margin-bottom: 8px; }
+  .decision #acciones .opciones { display: flex; flex-direction: column; }
+  .decision #acciones .opciones > *, .decision #acciones .acciones-def { width: auto; }
 }
 @media (max-width: 760px) {
-  .layout { grid-template-columns: 1fr; grid-template-areas: "cancha" "consola" "mesa"; padding: 16px; }
+  .layout { grid-template-columns: 1fr; grid-template-areas: "cancha" "decision" "consola" "mesa" "extra"; padding: 16px; }
 }
+
+/* ---------- el arco grande en el lugar de la mesa ---------- */
+.vista-arco { display: none; }
+.centro-col.modo-arco .mesa { display: none; }
+.centro-col.modo-arco .vista-arco {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(110px, 22%, 170px); gap: 12px;
+  padding: 12px; border-radius: 14px; border: 1px solid #1f4d2a;
+  background: radial-gradient(ellipse at center, #1b3d25 0%, #142b1c 70%, #10231a 100%);
+  box-shadow: inset 0 0 40px rgba(0,0,0,.5);
+}
+.va-arco { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.va-arco .arco-vista, .va-arco .arco-anim { flex: 1; min-height: 0; margin: 0; }
+.va-arco .arco-svg { flex: 1; min-height: 0; width: 100%; height: 100%; background: transparent; }
+.va-arco .btn-arco { flex: none; align-self: center; min-width: 200px; font-size: 16px; }
+.va-arco .ayuda-arco { flex: none; text-align: center; font-size: 14px; }
+/* a la derecha: quien patea y quien ataja */
+.va-lados { min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
+.va-lado { min-height: 0; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.va-etq { flex: none; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+.va-lado .pcard { opacity: 1; filter: none; width: auto; height: 100%; max-width: 100%; flex: 1 1 0; min-height: 0; }
+.va-lado .pcard:hover { transform: none; }
+.va-lado .pcard .pc-estado { color: var(--texto); }
+.va-vs { flex: none; text-align: center; font-weight: 800; color: var(--dorado); font-size: 13px; }
+.pcard .pc-img.sin-carta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 34px; text-align: center; }
+.pcard .pc-img.sin-carta small { font-size: 10.5px; font-weight: 600; color: var(--suave); line-height: 1.25; padding: 0 4px; }
 
 /* ---------- mesa: las playercards ---------- */
 .mesa {
@@ -104,16 +183,54 @@ body { display: flex; flex-direction: column; height: 100vh; }
   box-shadow: inset 0 0 40px rgba(0,0,0,.5);
 }
 .mesa-fila { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.mesa-fila + .mesa-fila { border-top: 1px dashed rgba(255,255,255,.15); padding-top: 12px; }
-.mesa-titulo { flex: none; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+.mesa-fila + .mesa-fila { border-top: 1px dashed rgba(255,255,255,.15); padding-top: 10px; }
+.mesa-titulo { flex: none; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
 .mesa-titulo small { color: var(--suave); font-weight: 600; text-transform: none; letter-spacing: 0; }
-.mesa-cartas {
-  flex: 1; min-height: 0; display: flex; flex-wrap: nowrap; align-items: safe center; justify-content: safe center;
-  gap: 10px; overflow-x: auto; padding: 4px 2px 6px;
+/* el mazo a la izquierda y al lado las cartas que salieron este turno */
+/*
+ * Tamanos (con unidades del contenedor .mesa-juego): el mazo mide --mazo de ancho y cada carta
+ * lo mas grande que entre por alto, pero achicandose para que entren las --n cartas a lo ancho.
+ */
+.mesa-juego {
+  flex: 1; min-height: 0; display: flex; gap: 18px; align-items: center;
+  container-type: size; --mazo: min(calc(100cqh * .48), 16cqw);
 }
+.mesa-cartas {
+  flex: 1; min-width: 0; height: 100%; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start;
+  gap: 10px; padding: 0 4px; overflow: visible;
+}
+.mesa-cartas .vacio-mesa { align-self: center; color: var(--suave); font-size: 13px; }
+
+/* mazo: cartas boca abajo apiladas; el grosor de la pila depende de cuantas quedan */
+.mazo {
+  position: relative; flex: none; width: var(--mazo); aspect-ratio: 348 / 600;
+  margin: 0 6px 0 12px;
+}
+.mazo .dorso {
+  position: absolute; inset: 0; border-radius: 10px; border: 3px solid rgba(255,255,255,.8);
+  box-shadow: 0 2px 4px rgba(0,0,0,.5);
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 6px, transparent 6px 12px),
+    radial-gradient(circle at 50% 45%, rgba(255,255,255,.18) 0 22%, transparent 23%);
+}
+.mazo.azul .dorso { background-color: color-mix(in srgb, var(--azul) 75%, #000); }
+.mazo.rojo .dorso { background-color: color-mix(in srgb, var(--rojo) 75%, #000); }
+.mazo .dorso.tapa { display: grid; place-items: center; font-size: 26px; }
+.mazo .cuenta {
+  position: absolute; left: 50%; bottom: -2px; transform: translate(-50%, 50%); z-index: 2; white-space: nowrap;
+  background: #0b0f14; color: var(--texto); border: 1px solid rgba(255,255,255,.6); border-radius: 999px;
+  font-size: 11px; font-weight: 700; padding: 1px 8px;
+}
+.mazo.vacio .dorso { background: transparent; border-style: dashed; border-color: rgba(255,255,255,.25); box-shadow: none; }
+
+/* una carta que sale del mazo este turno: se desliza desde la izquierda */
+.pcard.sale { animation: salir-mazo .45s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes salir-mazo { from { opacity: 0; transform: translateX(-140px) rotate(-8deg) scale(.9); } }
+
 /* playercard: la imagen de src/futbol/visual/playercard y abajo el estado del jugador en esta jugada */
 .pcard {
-  position: relative; flex: 0 1 150px; min-width: 84px; max-height: 100%;
+  position: relative; flex: none; aspect-ratio: 348 / 600;
+  width: min(calc((100cqh - 8px) * .58), calc((100cqw - var(--mazo) - 50px - (var(--n, 1) - 1) * 10px) / var(--n, 1)));
   display: flex; flex-direction: column;
   border-radius: 10px; overflow: hidden;
   background: #0f151c; border: 3px solid var(--borde);
@@ -125,7 +242,39 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .pcard:hover { transform: translateY(-4px); opacity: 1; filter: none; }
 .pcard.azul { border-color: var(--azul); }
 .pcard.rojo { border-color: var(--rojo); }
-.pcard .pc-img { display: block; width: 100%; aspect-ratio: 348 / 523; object-fit: cover; min-height: 0; flex: 1 1 auto; }
+/* la imagen entera, sin recortar (cada playercard tiene su proporcion y abajo estan las estadisticas) */
+.pcard .pc-img { display: block; width: 100%; object-fit: contain; object-position: center bottom; min-height: 0; flex: 1 1 0; }
+/*
+ * La carta entera (la imagen ya trae el nombre) y abajo, de todo el ancho, los stats: una extension de la carta.
+ * .pc-arte ocupa el lugar libre de la playercard; .pc-foto lo que queda arriba de los stats, y adentro
+ * .pc-imgcaja es la imagen lo mas grande que entra (con su proporcion), apoyada abajo.
+ */
+.pcard .pc-arte {
+  flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; container-type: inline-size;
+}
+.pcard .pc-foto {
+  flex: 1 1 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; container-type: size;
+}
+.pcard .pc-imgcaja {
+  position: relative; flex: none; container-type: inline-size;
+  width: min(100cqw, 100cqh * (var(--ar)));
+}
+.pcard .pc-imgcaja img { display: block; width: 100%; height: auto; }
+.pcard .pc-stats {
+  flex: none; display: grid; grid-template-columns: repeat(var(--cols), 1fr); align-content: center;
+  padding: 1.5cqw 1cqw; gap: .5cqw 0;
+  background: linear-gradient(#1a2330, #0f151c); border-top: 1px solid rgba(255,255,255,.25);
+}
+.pcard.azul .pc-stats { background: linear-gradient(color-mix(in srgb, var(--azul) 35%, #0b0f14), #0f151c); }
+.pcard.rojo .pc-stats { background: linear-gradient(color-mix(in srgb, var(--rojo) 35%, #0b0f14), #0f151c); }
+/* el guante de los arqueros, abajo a la derecha de la imagen */
+.pcard .pc-imgcaja .pc-guante {
+  position: absolute; right: 2.5cqw; bottom: 2.5cqw; width: 21cqw; height: 21cqw;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); pointer-events: none;
+}
+.pcard .pc-stat { display: flex; flex-direction: column; align-items: center; line-height: 1.05; min-width: 0; }
+.pcard .pc-stat small { font-size: max(7px, 6cqw); font-weight: 700; color: rgba(255,255,255,.7); letter-spacing: .02em; }
+.pcard .pc-stat b { font-size: max(9px, 8.5cqw); font-weight: 800; color: #fff; }
 .pcard .pc-img.sin-img { display: grid; place-items: center; font-size: 34px; font-weight: 800; color: var(--suave); background: #141b24; }
 .pcard .pc-camiseta {
   position: absolute; right: 5px; top: 5px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px;
@@ -135,14 +284,19 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .pcard.azul .pc-camiseta { background: var(--azul); }
 .pcard.rojo .pc-camiseta { background: var(--rojo); }
 .pcard .pc-pie { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px 6px; }
-.pcard.azul .pc-pie { background: linear-gradient(#13233d, #0f151c); }
-.pcard.rojo .pc-pie { background: linear-gradient(#3a1517, #0f151c); }
+.pcard.azul .pc-pie { background: linear-gradient(color-mix(in srgb, var(--azul) 25%, #0b0f14), #0f151c); }
+.pcard.rojo .pc-pie { background: linear-gradient(color-mix(in srgb, var(--rojo) 25%, #0b0f14), #0f151c); }
 .pcard .pc-estado { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.2; color: var(--suave); }
 .pcard .pc-estado .prob { font-size: 12px; }
 .pcard .pips i { width: 11px; height: 13px; }
 .pcard.pelota { box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(0,0,0,.5); }
 .pcard.ctrl { box-shadow: 0 0 0 4px var(--dorado), 0 4px 12px rgba(0,0,0,.5); }
 .pcard.ctrl .pc-estado, .pcard.pelota .pc-estado { color: var(--texto); }
+/* tocar la carta: a un compañero = pasarle; a la tuya con la pelota = avanzar */
+.pcard.clicable { cursor: pointer; }
+.pcard.clicable:hover { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--dorado), 0 8px 18px rgba(0,0,0,.55); }
+.pcard.clicable.offside:hover { box-shadow: 0 0 0 3px #fb923c, 0 8px 18px rgba(0,0,0,.55); }
+.pcard.elegida { box-shadow: 0 0 0 4px var(--dorado), 0 4px 12px rgba(0,0,0,.5); }
 
 /* ---------- opciones compactas (columna derecha) ---------- */
 .compacto { padding: 12px; font-size: 13px; }
@@ -214,10 +368,10 @@ body { display: flex; flex-direction: column; height: 100vh; }
   border-top: 2px solid var(--linea); pointer-events: none;
 }
 
-/* fichas */
+/* fichas: el tamano sale de --ficha (la chica, de --ficha-chica). En la cancha crecen con la cancha (ver .cancha-col) */
 .ficha {
   position: relative;
-  width: 52px; height: 52px; border-radius: 50%;
+  width: var(--ficha, 52px); height: var(--ficha, 52px); border-radius: 50%;
   display: grid; place-items: center;
   border: 2px solid rgba(255,255,255,.9);
   box-shadow: 0 2px 4px rgba(0,0,0,.4);
@@ -226,7 +380,7 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .ficha svg { width: 30px; height: 30px; fill: #fff; opacity: .95; }
 .ficha.azul { background: var(--azul); }
 .ficha.rojo { background: var(--rojo); }
-.ficha.chica { width: 40px; height: 40px; }
+.ficha.chica { width: var(--ficha-chica, 40px); height: var(--ficha-chica, 40px); }
 .ficha.chica svg { width: 24px; height: 24px; }
 .ficha.persist { border-style: dashed; }
 .ficha .badge {
@@ -238,6 +392,29 @@ body { display: flex; flex-direction: column; height: 100vh; }
   position: absolute; right: -7px; top: -7px; font-size: 15px; line-height: 1;
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.6));
 }
+/* Estrella en juego: contorno dorado que late y una estrellita abajo a la izquierda */
+.ficha.estrella-activa, .ficha.con-cara.estrella-activa {
+  border-color: #ffe27a;
+  box-shadow: 0 0 0 3px #facc15, 0 0 14px 6px rgba(250,204,21,.85), 0 0 32px 12px rgba(250,204,21,.45);
+  animation: ficha-estrella 1s ease-in-out infinite alternate;
+  z-index: 3;
+}
+.ficha .estrellita {
+  position: absolute; left: -9px; bottom: -7px; z-index: 4;
+  width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 15px; line-height: 1; color: #fff6c2;
+  background: radial-gradient(circle at 35% 30%, #ffe27a, #d4a017);
+  border: 2px solid #fff; box-shadow: 0 0 8px 2px rgba(250,204,21,.9);
+  text-shadow: 0 0 3px #fff;
+  animation: estrellita-gira 2.4s linear infinite;
+}
+.ficha.chica .estrellita { width: 18px; height: 18px; font-size: 12px; left: -8px; bottom: -6px; }
+@keyframes ficha-estrella {
+  from { box-shadow: 0 0 0 3px #facc15, 0 0 10px 4px rgba(250,204,21,.7), 0 0 24px 8px rgba(250,204,21,.35); }
+  to { box-shadow: 0 0 0 3px #fff3a8, 0 0 18px 8px rgba(250,204,21,.95), 0 0 42px 16px rgba(250,204,21,.55); }
+}
+@keyframes estrellita-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ficha.estrella-activa, .ficha .estrellita { animation: none; } }
 /*
  * con cara: el circulo queda de fondo y la cabeza sobresale por arriba.
  * La caja de la cara es 40% mas alta que el circulo (crece hacia arriba) y se recorta con una mascara:
@@ -305,6 +482,11 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .arco .arquero { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; transition: transform .3s; }
 .arco .arquero.ataja { animation: ataja .6s ease-out 1; }
 .arco .arquero.vencido { animation: vencido .8s ease-out 1 forwards; }
+/* tiro: el arquero se tira en la cancha a la vez que en el arco grande */
+.arco .arquero.atajo { box-shadow: 0 0 0 3px #93c5fd, 0 0 12px #60a5fa; }
+.arco .arquero.en-el-piso { opacity: .7; }
+/* el controlado que sale a presionar y llega tarde: va mas lento */
+.actor.lento { transition: left .9s ease-in, top .9s ease-in, opacity .3s; }
 @keyframes ataja { 40% { transform: translate(-10%, -50%) scale(1.25); } }
 @keyframes vencido { 40% { transform: translate(-160%, -50%) rotate(-60deg); } 100% { transform: translate(-50%, -50%); } }
 
@@ -336,16 +518,15 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .ayuda-arco { margin: 0; font-size: 13px; color: var(--texto); min-height: 20px; }
 .btn-arco:disabled { opacity: .45; cursor: not-allowed; }
 .arco-anim {
-  position: absolute; left: 50%; transform: translateX(-50%); width: 78%; z-index: 6;
-  background: rgba(11, 15, 20, .92); border: 2px solid var(--dorado); border-radius: 12px; padding: 6px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.6); animation: aparecer-arco .25s ease-out both;
+  display: flex; flex-direction: column; gap: 6px;
+  animation: aparecer-arco .25s ease-out both;
 }
 .arco-anim.sale { opacity: 0; transition: opacity .25s; }
-@keyframes aparecer-arco { from { opacity: 0; transform: translateX(-50%) scale(.85); } }
+@keyframes aparecer-arco { from { opacity: 0; transform: scale(.94); } }
 .arco-anim .arco-svg { cursor: default; }
 .arco-anim .pelota-arco { transition: transform .55s cubic-bezier(.2,.8,.3,1); font-size: 20px; }
 .arco-anim .guantes-anim { transition: transform .5s ease-out .15s; }
-.arco-res { text-align: center; font-weight: 800; font-size: 18px; margin-top: 4px; animation: aparecer .25s ease-out both; }
+.arco-res { flex: none; text-align: center; font-weight: 800; font-size: 22px; margin-top: 4px; animation: aparecer-arco .25s ease-out both; }
 .arco-res small { display: block; font-size: 12px; font-weight: 600; color: var(--suave); }
 .arco-res.gol { color: var(--dorado); }
 .arco-res.ataja { color: #93c5fd; }
@@ -393,6 +574,9 @@ body { display: flex; flex-direction: column; height: 100vh; }
 .grilla-corner .punto.elegible:hover { background: rgba(250, 204, 21, .25); }
 .grilla-corner .punto.elegido { background: rgba(250, 204, 21, .4); box-shadow: inset 0 0 0 3px var(--dorado); }
 .grilla-corner .ficha.chica { width: 22px; height: 22px; }
+.grilla-corner .sale-arq { font-size: 11px; font-weight: 700; color: #fff; opacity: .9; }
+.grilla-corner .sale-arq.mucho { color: #fca5a5; }
+.grilla-corner .sale-arq.nunca { color: #86efac; }
 
 /* flechas */
 svg.flechas {
@@ -404,6 +588,8 @@ svg.flechas {
 .flecha.tiro > path { stroke: var(--dorado); }
 .flecha.offside > path { stroke: #fb923c; opacity: .6; }
 .flecha .etiqueta { pointer-events: auto; cursor: pointer; }
+/* zona para tocar la flecha (invisible, mas gruesa que la linea) */
+.flecha > path.toque { stroke: transparent; stroke-width: 22; stroke-dasharray: none; fill: none; opacity: 1; pointer-events: stroke; cursor: pointer; }
 .flecha .etiqueta rect { fill: #0b0f14; stroke: #fff; stroke-width: 1.5; }
 .flecha.offside .etiqueta rect { stroke: #fb923c; }
 .flecha .etiqueta text { fill: #fff; font-size: 14px; font-weight: 700; font-family: system-ui, sans-serif; }
@@ -421,6 +607,36 @@ svg.flechas {
 .aviso-encima {
   margin: -4px 0 12px; padding: 8px 10px; border-radius: 8px; font-size: 13px;
   background: rgba(239, 68, 68, .12); border: 1px solid var(--rojo-osc); color: var(--texto);
+}
+/* habilidades: Ancla (defensor controlado) y el pase extra de Metavision (solo lo ve el que ataca) */
+.aviso-ancla {
+  margin: -4px 0 12px; padding: 8px 10px; border-radius: 8px; font-size: 13px;
+  background: rgba(96, 165, 250, .12); border: 1px solid var(--azul-osc); color: var(--texto);
+}
+.compacto .aviso-ancla { font-size: 11.5px; padding: 6px 8px; margin: 0 0 8px; }
+/*
+ * Metavision: pase al espacio. Flecha azul con degrade y brillo, el pique del receptor en punteado celeste
+ * y un aro que late donde se encuentran pelota y jugador.
+ */
+.flecha.al-espacio > path { stroke-dasharray: 14 8; stroke-width: 5; opacity: 1; animation: fluye-meta 0.9s linear infinite; }
+.flecha.al-espacio > path.estela { stroke: #3b82f6; stroke-width: 13; stroke-dasharray: none; opacity: .28; filter: url(#brillo-meta); animation: none; }
+.flecha.al-espacio > path.pique { stroke: #93c5fd; stroke-width: 3; stroke-dasharray: 1 7; opacity: .95; animation: fluye-meta 0.7s linear infinite; }
+.flecha.al-espacio .etiqueta rect { fill: #0b1b3a; stroke: #60a5fa; stroke-width: 2; }
+.flecha.al-espacio .etiqueta text { fill: #dbeafe; }
+.flecha.al-espacio.activa > path:not(.estela):not(.pique) { stroke-width: 7; }
+.flecha.al-espacio.activa .etiqueta rect { stroke: #bae6fd; stroke-width: 3; }
+.blanco-meta { pointer-events: none; }
+.blanco-meta .aro { fill: rgba(59, 130, 246, .18); stroke: #60a5fa; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.blanco-meta .punto { fill: #bae6fd; }
+.blanco-meta .onda { fill: none; stroke: #7dd3fc; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: onda-meta 1.6s ease-out infinite; }
+.flecha.al-espacio.offside > path { animation: none; opacity: .6; }
+@keyframes fluye-meta { to { stroke-dashoffset: -22; } }
+@keyframes onda-meta { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.txt-meta { color: #93c5fd; }
+.cartel.meta { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
+.actor.pica { transition: left .6s cubic-bezier(.3,.7,.3,1), top .6s cubic-bezier(.3,.7,.3,1); box-shadow: 0 0 0 3px #60a5fa, 0 0 14px #3b82f6; }
+@media (prefers-reduced-motion: reduce) {
+  .flecha.al-espacio > path, .blanco-meta .onda { animation: none; }
 }
 .opcion.offside { opacity: .7; }
 .opcion.offside .det { color: #fb923c; }
@@ -511,8 +727,8 @@ button.opcion:hover:not(:disabled) { border-color: var(--dorado); background: #1
 #historial ul { margin: 4px 0 0; padding-left: 18px; }
 
 .ayuda { margin: 0; padding-left: 18px; color: var(--suave); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
-.t-azul { color: var(--azul); }
-.t-rojo { color: var(--rojo); }
+.t-azul { color: var(--azul-letra, var(--azul)); }
+.t-rojo { color: var(--rojo-letra, var(--rojo)); }
 
 /* toast y modal */
 .toast {
@@ -653,3 +869,614 @@ table.resumen td.mejor { color: var(--dorado); }
 .cartel.rojo { background: var(--rojo); border-color: #fff; }
 .cartel.libre { background: var(--medio); color: #000; border-color: #000; }
 .cartel.gol { background: var(--dorado); color: #000; font-size: 24px; padding: 6px 18px; border: 2px solid #000; }
+
+/*
+ * Detalle de habilidades (click derecho en una carta): la ranura queda pegada al borde de la carta y recorta,
+ * y el panel se desliza desde atras de la carta hacia afuera.
+ */
+.pcard.con-detalle { transform: translateY(-4px); opacity: 1; filter: none; }
+.detalle-ranura { position: fixed; z-index: 60; overflow: hidden; pointer-events: none; padding-left: 6px; }
+.detalle-ranura.izq { padding-left: 0; padding-right: 6px; }
+.detalle-hab {
+  pointer-events: auto;
+  background: var(--tarjeta); border: 2px solid var(--borde); border-left-width: 0;
+  border-radius: 0 10px 10px 0; padding: 10px 12px 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.55);
+  transform: translateX(calc(-100% - 8px));
+  transition: transform .22s cubic-bezier(.2,.8,.3,1);
+}
+.detalle-ranura.izq .detalle-hab { border-left-width: 2px; border-right-width: 0; border-radius: 10px 0 0 10px; transform: translateX(calc(100% + 8px)); }
+.detalle-ranura.abierto .detalle-hab { transform: none; }
+.detalle-hab.azul { border-color: var(--azul); background: linear-gradient(color-mix(in srgb, var(--azul) 25%, #0b0f14), #0f151c); }
+.detalle-hab.rojo { border-color: var(--rojo); background: linear-gradient(color-mix(in srgb, var(--rojo) 25%, #0b0f14), #0f151c); }
+.detalle-hab h3 { margin: 0 0 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.detalle-hab ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.detalle-hab b { display: block; font-size: 14px; color: var(--dorado); }
+.detalle-hab p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--texto); }
+
+/* capitan: la C en la carta y su habilidad en el detalle del click derecho */
+.pcard .pc-capitan {
+  position: absolute; top: 6px; left: 6px; z-index: 2; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #111;
+  background: var(--dorado); border: 2px solid #111; box-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
+.detalle-hab li.hab-capitan { border-top: 1px dashed rgba(255,255,255,.2); padding-top: 8px; }
+.detalle-hab li.hab-capitan b { color: #fde68a; }
+
+/* sinergia de equipo, al lado del titulo de cada fila de la mesa */
+.sinergias { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; }
+.sinergia-logo { width: 14px; height: 11px; object-fit: contain; vertical-align: -1px; }
+.sinergia { font-size: 10px; font-weight: 600; text-transform: none; letter-spacing: 0; padding: 1px 6px; border-radius: 999px;
+  border: 1px solid var(--suave); color: var(--suave); opacity: .7; cursor: help; }
+.sinergia.activa { border-color: #e8b923; color: #e8b923; background: rgba(232, 185, 35, .12); opacity: 1; }
+
+/* logo de cada habilidad (src/futbol/visual/habilidades) al lado del nombre */
+.detalle-hab b { display: flex; align-items: center; gap: 7px; }
+.hab-logo { width: 26px; height: 26px; flex: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.detalle-hab li.hab-capitan .hab-logo { width: 32px; }
+
+/* pantalla grande para elegir el centro (como la del disparo) */
+.centro-vista { margin: 0; }
+.centro-grid { flex: 1; min-height: 0; display: grid; gap: 0; border: 3px solid rgba(255,255,255,.75); border-radius: 8px; overflow: hidden;
+  background: repeating-linear-gradient(0deg, #2f7d3b 0 20%, #2a7135 20% 40%); cursor: crosshair; }
+.cg-celda { position: relative; border: 1px dashed rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; min-height: 0; }
+.cg-celda.area { background: rgba(255,255,255,.06); }
+.cg-celda .etq { position: absolute; top: 3px; left: 5px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,.55); }
+.cg-celda.elegible { cursor: pointer; }
+.cg-celda.elegible:hover { background: rgba(168, 85, 247, .3); box-shadow: inset 0 0 0 3px #a855f7; }
+.cg-celda.sel { background: rgba(239, 68, 68, .22); box-shadow: inset 0 0 0 3px #ef4444; }
+.cg-gente { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; max-width: 80%; pointer-events: none; }
+.cg-jug { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: #fff; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.cg-jug.azul { background: var(--azul); }
+.cg-jug.rojo { background: var(--rojo); }
+.cg-jug.con-pelota { outline: 2px solid #fde68a; outline-offset: 1px; }
+.cg-jug.controlado { border-color: #facc15; }
+.cg-prob { position: absolute; bottom: 3px; right: 5px; font-size: 13px; font-weight: 800; background: rgba(0,0,0,.55); padding: 0 5px; border-radius: 6px; pointer-events: none; }
+.cg-celda .costo-atk { position: absolute; bottom: 3px; left: 5px; pointer-events: none; }
+.cancha .zona.centro-sel { box-shadow: inset 0 0 0 3px #ef4444; background: rgba(239, 68, 68, .2); }
+/* centro al area: los puntos de la grilla fina dentro de la casilla elegida de la cancha grande */
+.cg-puntos { position: absolute; inset: 15px 3px 3px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; z-index: 2; }
+.cg-punto { border: 1px dashed rgba(255,255,255,.5); border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cg-punto.area-chica { background: rgba(255,255,255,.12); }
+.cg-punto:hover { background: rgba(250, 204, 21, .3); }
+.cg-punto.sel { background: rgba(250, 204, 21, .45); box-shadow: inset 0 0 0 2px var(--dorado); }
+.cg-punto .sale-arq { font-size: 10px; font-weight: 700; color: #fff; }
+.cg-punto .sale-arq.mucho { color: #fca5a5; }
+.cg-punto .sale-arq.nunca { color: #86efac; }
+.cg-celda.con-puntos .cg-prob, .cg-celda.con-puntos .costo-atk, .cg-celda.con-puntos .cg-gente { visibility: hidden; }
+
+/* ---------- menu previo y plantilla ---------- */
+.barra-botones { display: flex; gap: 8px; }
+.modal-caja .btn-sec { margin-left: 8px; padding: 10px 18px; }
+.pantalla {
+  position: fixed; inset: 0; z-index: 30; background: var(--fondo);
+  display: flex; flex-direction: column;
+}
+.pantalla[hidden] { display: none; }
+
+.pantalla.menu {
+  align-items: center; justify-content: center;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 70px, rgba(255,255,255,.025) 70px 140px),
+    radial-gradient(ellipse at 50% 30%, #1d3a26 0%, var(--fondo) 70%);
+}
+.menu-caja { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: min(320px, 86vw); text-align: center; }
+.menu-caja h1 { margin: 0; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; }
+.menu-caja h1 span { display: block; color: var(--azul); }
+.menu-sub { margin: 0 0 18px; color: var(--suave); text-transform: uppercase; letter-spacing: .2em; font-size: 12px; }
+.btn-grande { font-size: 18px; padding: 14px 18px; border-radius: 10px; }
+.btn-sec.btn-grande { background: var(--tarjeta); }
+.menu-aviso { min-height: 1.4em; margin: 0; color: var(--suave); font-size: 13px; }
+.btn-prim:disabled { opacity: .4; cursor: not-allowed; }
+
+.pl-barra {
+  flex: none; display: flex; align-items: center; gap: 16px;
+  padding: 12px 20px; background: var(--tarjeta); border-bottom: 1px solid var(--borde);
+}
+.pl-barra h2 { margin: 0; font-size: 20px; }
+.pl-cuenta { margin-left: auto; color: var(--suave); font-size: 14px; }
+.pl-cuenta.incompleta { color: var(--medio); }
+.pl-cuerpo {
+  flex: 1; min-height: 0; display: grid; gap: 24px; padding: 16px 24px;
+  grid-template-columns: auto minmax(260px, 1fr) clamp(220px, 18vw, 280px);
+}
+.pl-cancha-col { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; }
+.pl-cancha-wrap { height: calc(100vh - 230px); aspect-ratio: 4 / 5.3; max-width: 52vw; }
+.pl-cancha { height: calc(100% - 0px); width: auto; max-width: 100%; aspect-ratio: 4 / 5; margin: 0 auto; }
+.pl-zona { flex-direction: column; flex-wrap: nowrap; }
+.pl-calor {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: rgba(250, 204, 21, .8); transition: opacity .15s;
+}
+.pl-arco {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 220px; min-height: 76px; padding: 6px 14px;
+  border: 2px dashed rgba(255,255,255,.35); border-radius: 10px; background: #13261a;
+}
+.pl-arco-etq img { width: 16px; height: 16px; vertical-align: -3px; }
+.pl-arco-etq { position: absolute; top: -9px; left: 10px; padding: 0 6px; font-size: 11px; font-weight: 700; color: var(--suave); background: var(--fondo); }
+.pl-vacio { color: var(--suave); font-size: 13px; }
+
+/* el jugador puesto: su cara y su nombre */
+.pl-ficha {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: grab; touch-action: none; user-select: none; padding: 2px 4px; border-radius: 8px;
+}
+.pl-ficha .ficha { width: 66px; height: 66px; }
+.pl-ficha.pl-fantasma .ficha { width: 66px; height: 66px; }
+.pl-ficha:hover .ficha { box-shadow: 0 0 0 3px var(--dorado), 0 2px 6px rgba(0,0,0,.5); }
+.pl-ficha.elegida .ficha { box-shadow: 0 0 0 4px var(--dorado), 0 2px 6px rgba(0,0,0,.5); }
+.pl-nombre {
+  max-width: 100%; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(0,0,0,.55); padding: 0 5px; border-radius: 4px;
+}
+.pl-media { font-size: 10px; font-weight: 800; color: var(--dorado); line-height: 1; }
+
+.pl-lado { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+.pl-ayuda p { margin: 0 0 6px; color: var(--suave); font-size: 13px; }
+.pl-ayuda p:last-child { margin: 0; }
+.pl-lado h3 { margin: 6px 0 0; font-size: 16px; }
+.pl-lado h3 small { font-weight: 400; color: var(--suave); font-size: 12px; margin-left: 6px; }
+.pl-banco {
+  flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 12px;
+  min-height: 200px; padding: 12px; border: 2px dashed var(--borde); border-radius: 12px;
+}
+.pl-banco .vacio { color: var(--suave); margin: auto; }
+/* en el banco la carta es solo la imagen con sus stats abajo (sin pie): mas grande y con la proporcion de la carta */
+.pl-banco .pcard.pl-carta { width: 158px; aspect-ratio: auto; cursor: grab; touch-action: none; user-select: none; }
+.pl-banco .pcard.pl-carta .pc-arte { flex: none; }
+.pl-banco .pcard.pl-carta .pc-foto { flex: none; display: block; container-type: normal; }
+.pl-banco .pcard.pl-carta .pc-carta { width: 100%; }
+.pl-banco .pcard.pl-carta:hover { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--dorado), 0 8px 18px rgba(0,0,0,.55); }
+
+/* arrastrando */
+.pl-fantasma { position: fixed; z-index: 60; pointer-events: none; opacity: .9; transform: rotate(-3deg) scale(1.05); }
+.pl-arrastrada { opacity: .3; }
+.pl-destino { outline: 2px solid rgba(250, 204, 21, .45); outline-offset: -2px; }
+.pl-prohibido { opacity: .55; }
+.pl-sobre.pl-destino { outline: 3px solid var(--dorado); background-color: rgba(250, 204, 21, .18); }
+.pl-sobre.pl-prohibido { outline: 3px solid var(--mal); }
+
+/* logos de las habilidades (src/futbol/visual/habilidades) arriba a la derecha de cada playercard */
+.pc-habs {
+  position: absolute; top: 2.5cqw; right: 2.5cqw; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 1.5cqw; pointer-events: none;
+}
+.pcard .pc-imgcaja .pc-hab { display: block; width: 21cqw; height: 21cqw; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+.pcard .pc-imgcaja .pc-hab.cap { width: 24cqw; height: auto; }
+/* en la mesa arriba a la derecha esta la camiseta: los logos van justo abajo */
+.pcard:has(.pc-camiseta) .pc-habs { top: calc(31px + 1cqw); right: 2px; }
+
+/* abajo del arco: la cinta de capitan y el banderin del que patea, para arrastrar a un jugador */
+.pl-roles { display: flex; gap: 10px; }
+.pl-rol {
+  display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 200px;
+  padding: 6px 10px 6px 6px; border: 1px solid var(--borde); border-radius: 10px; background: var(--tarjeta);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.pl-rol:hover { border-color: var(--dorado); }
+.pl-rol.elegida { box-shadow: 0 0 0 3px var(--dorado); }
+.pl-rol img { width: 34px; height: 34px; flex: none; }
+.pl-rol span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.pl-rol b { font-size: 12px; }
+.pl-rol small { font-size: 11px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-rol.pl-fantasma { max-width: none; }
+.pl-rol-badges { position: absolute; top: -4px; right: -10px; display: flex; flex-direction: column; gap: 2px; }
+.pl-rol-badge { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+.pl-rol-badge.capitan { width: 24px; height: 18px; }
+.pl-ficha.pl-sobre .ficha { box-shadow: 0 0 0 4px var(--dorado); }
+
+/* a la derecha: las sinergias de la plantilla (clubes y paises) */
+.pl-sinergias-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
+.pl-sinergias-col h3 { margin: 0; font-size: 16px; }
+.pl-sinergias-col h4 { margin: 10px 0 6px; font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .08em; }
+.pl-sinergias-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pl-sinergias-col .vacio { color: var(--suave); font-size: 13px; }
+.pl-sin {
+  display: flex; align-items: center; gap: 10px; padding: 6px 10px;
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px;
+}
+.pl-sin.activa { border-color: #e8b923; background: rgba(232, 185, 35, .08); }
+.pl-sin-logo { width: 30px; height: 30px; flex: none; display: grid; place-items: center; }
+.pl-sin-logo img { max-width: 30px; max-height: 30px; object-fit: contain; }
+.pl-sin-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.pl-sin-txt b { font-size: 13px; }
+.pl-sin-txt small { font-size: 11px; color: var(--suave); }
+.pl-sin.activa .pl-sin-txt small { color: #e8b923; }
+.pl-sin-n { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* debajo de las sinergias: la habilidad del capitan */
+.pl-cap { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: var(--tarjeta); border: 1px solid #e8b923; border-radius: 10px; }
+.pl-cap img { width: 38px; flex: none; margin-top: 2px; }
+.pl-cap b { display: block; font-size: 13px; color: #fde68a; }
+.pl-cap small { display: block; font-size: 11px; color: var(--suave); }
+.pl-cap p { margin: 4px 0 0; font-size: 12px; line-height: 1.35; }
+.pl-cap-nada { margin: 0; font-size: 12px; color: var(--suave); }
+
+/* ---------- modo roguelike (Jugar) ---------- */
+.menu-botones { display: flex; flex-direction: column; gap: 12px; }
+.menu-botones[hidden] { display: none; }
+
+/* partidas guardadas: 3 casillas */
+.pantalla.partidas { align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 30%, #1d2a3a 0%, var(--fondo) 70%); }
+.casillas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
+.casilla {
+  display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 18px; border-radius: 14px; min-height: 190px;
+  background: var(--tarjeta); border: 2px solid var(--borde); color: var(--texto);
+}
+.casilla.vacia { border-style: dashed; align-items: center; justify-content: center; text-align: center; color: var(--suave); }
+.casilla .cas-num { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .08em; }
+.casilla b { font-size: 20px; }
+.casilla .cas-linea { font-size: 14px; }
+.casilla .cas-vidas { color: #f87171; letter-spacing: 1px; }
+.casilla .cas-fecha { font-size: 12px; color: var(--suave); }
+.casilla .cas-fin { font-size: 13px; font-weight: 700; }
+.casilla .cas-fin.ganada { color: var(--dorado); } .casilla .cas-fin.perdida { color: #fca5a5; }
+.casilla .cas-botones { display: flex; gap: 8px; margin-top: auto; }
+.casilla .cas-botones .btn-prim { flex: 1; }
+.casilla.abierta { border-color: var(--dorado); }
+.run-guardado { color: var(--suave); font-size: 12px; }
+@media (max-width: 760px) { .casillas { grid-template-columns: 1fr; } .casilla { min-height: 0; } }
+
+/* directiva */
+.pantalla.directiva { align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 30%, #1d2a3a 0%, var(--fondo) 70%); }
+.dir-caja { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(900px, 92vw); text-align: center; }
+.dir-caja h2 { margin: 0; font-size: 30px; }
+.dir-opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
+.dir-op {
+  display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 18px; border-radius: 14px;
+  background: var(--tarjeta); border: 2px solid var(--borde); color: var(--texto); transition: transform .15s, border-color .15s;
+}
+.dir-op:hover { transform: translateY(-4px); }
+.dir-op b { font-size: 20px; }
+.dir-op span { color: var(--texto); font-size: 14px; }
+.dir-op small { color: var(--suave); font-size: 12px; }
+.dir-op.paciente:hover { border-color: #4ade80; }
+.dir-op.ambiciosa:hover { border-color: var(--dorado); }
+.dir-op.exigente:hover { border-color: var(--rojo); }
+.dir-op.exigente b { color: #fca5a5; }
+.dir-op.paciente.elegida { border-color: #4ade80; box-shadow: 0 0 0 2px rgba(74, 222, 128, .25); }
+.dir-op.ambiciosa.elegida { border-color: var(--dorado); box-shadow: 0 0 0 2px rgba(250, 204, 21, .25); }
+.dir-op.exigente.elegida { border-color: var(--rojo); box-shadow: 0 0 0 2px rgba(239, 68, 68, .25); }
+.tol-bloque { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.tol-bloque[hidden] { display: none; }
+.tol-bloque h3 { margin: 6px 0 0; font-size: 22px; }
+.tol-op {
+  display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px 18px; border-radius: 14px;
+  background: var(--tarjeta); border: 2px solid var(--borde); color: var(--texto); transition: transform .15s, border-color .15s;
+}
+.tol-op:hover { transform: translateY(-3px); border-color: #ef4444; }
+.tol-op.elegida { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, .25); }
+.tol-op b { font-size: 18px; }
+.tol-op span { color: var(--texto); font-size: 13px; }
+.tol-op small { color: var(--suave); font-size: 12px; }
+.tol-op .tol-cor { color: #ef4444; font-size: 20px; letter-spacing: 2px; text-shadow: 0 0 6px rgba(239, 68, 68, .5); }
+.tol-op.critica b { color: #fca5a5; }
+.dir-acciones { display: flex; gap: 12px; }
+#dir-empezar:disabled { opacity: .45; cursor: not-allowed; }
+
+/* recorrido + equipo */
+.run-barra .run-vidas { font-size: 22px; letter-spacing: 2px; margin-left: auto; }
+.run-vidas .viva { color: #ef4444; text-shadow: 0 0 6px rgba(239, 68, 68, .6); }
+.run-vidas .perdida { color: #3a4452; }
+.run-directiva { color: var(--suave); font-size: 14px; }
+.run-directiva b { color: var(--texto); }
+.run-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 1fr); gap: 24px; padding: 16px 24px; }
+.run-mapa-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; align-items: center; }
+.run-aviso { width: 100%; max-width: 520px; padding: 10px 14px; border-radius: 10px; background: #1b2633; border: 1px solid var(--borde); font-size: 14px; }
+.run-mapa { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; }
+.mapa-svg { height: 100%; max-width: 100%; }
+.mapa-svg line { stroke: #4b5a6b; stroke-width: 3; stroke-dasharray: 5 7; stroke-linecap: round; }
+.mapa-svg line.hecha { stroke: #94a3b8; stroke-dasharray: none; }
+/* cada tipo con su color: claro si se puede ir, oscuro si ya paso o todavia no se llega */
+.nodo { --claro: #93c5fd; --oscuro: #1e3a8a; }
+.nodo.partido { --claro: #86efac; --oscuro: #14532d; }
+.nodo.fichaje { --claro: #c4b5fd; --oscuro: #3b1d7a; }
+.nodo.jefe { --claro: #fca5a5; --oscuro: #7f1d1d; }
+.nodo .fondo { fill: var(--oscuro); stroke: var(--claro); stroke-width: 2; opacity: .55; }
+.nodo .icono { fill: none; stroke: var(--claro); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.nodo.hecho .fondo, .nodo.hecho .icono { opacity: .9; }
+.nodo.hecho .fondo { fill: #26313d; stroke: var(--oscuro); }
+.nodo.hecho .icono { stroke: #64748b; }
+.nodo.actual .fondo { stroke: #fff; stroke-width: 3; opacity: 1; }
+.nodo.disponible { cursor: pointer; }
+.nodo.disponible .fondo { fill: var(--claro); stroke: #fff; stroke-width: 3; opacity: 1; animation: nodo-late 1.3s ease-in-out infinite; }
+.nodo.disponible .icono { stroke: var(--oscuro); stroke-width: 2.2; opacity: 1; }
+.nodo.disponible:hover .fondo { stroke: var(--dorado); }
+/* la casilla que estas mirando (todavia sin elegir): borde dorado grueso y quieta, las demas siguen latiendo */
+.nodo.elegido .fondo { stroke: var(--dorado); stroke-width: 5; animation: none; }
+.nodo.elegido { filter: drop-shadow(0 0 8px rgba(250,204,21,.8)); }
+.nodo.jefe .fondo { stroke-width: 3; }
+@keyframes nodo-late { 50% { filter: drop-shadow(0 0 8px var(--claro)); } }
+.run-lado { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; }
+.run-evento h3 { margin: 0 0 6px; font-size: 20px; }
+.run-evento h4 { margin: 12px 0 6px; font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .08em; }
+.run-objetivos { margin: 0 0 14px; padding-left: 18px; }
+.run-objetivos li { margin: 3px 0; }
+.run-rival { margin: 0 0 8px; color: var(--suave); }
+.cal-bronze { color: #e0a36e; } .cal-plata { color: #d9dee3; } .cal-oro { color: #facc15; } .cal-diamond { color: #7dd3fc; }
+.run-rival-caras { display: flex; flex-wrap: wrap; gap: 4px; }
+.run-rival-caras .ficha { width: 40px; height: 40px; }
+.run-rival-caras .ficha.con-cara .camiseta { display: none; }
+.leyenda-nodos { display: block; margin-top: 8px; }
+.leyenda-nodos i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin: 0 4px 0 10px; }
+.leyenda-nodos i.partido { background: #86efac; } .leyenda-nodos i.fichaje { background: #c4b5fd; } .leyenda-nodos i.jefe { background: #fca5a5; }
+.run-equipo-tit { display: flex; align-items: center; justify-content: space-between; }
+.run-equipo-tit h3 { margin: 0; font-size: 16px; }
+.run-equipo { display: flex; flex-wrap: wrap; gap: 10px 6px; margin: 14px 0 6px; }
+.run-equipo .pl-ficha { cursor: default; width: 84px; }
+.run-equipo .pl-ficha .ficha { width: 56px; height: 56px; }
+.run-mazo-txt { margin: 4px 0 0; color: var(--suave); font-size: 13px; }
+
+/* objetivos arriba durante el partido, y en el cartel del final */
+.barra-objetivos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; max-width: 46vw; }
+.barra-objetivos[hidden] { display: none; }
+.barra-objetivos b { color: var(--suave); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.barra-objetivos .obj { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--borde); color: var(--suave); }
+.barra-objetivos .obj.ok { border-color: #22c55e; color: #86efac; }
+.modal-objetivos { list-style: none; padding: 0; margin: 0 0 18px; text-align: left; }
+.modal-objetivos li { padding: 4px 0; }
+.modal-objetivos li.ok { color: #86efac; } .modal-objetivos li.mal { color: #fca5a5; }
+.modal-objetivos li.veredicto { margin-top: 6px; font-weight: 700; }
+
+/* fichaje */
+.pantalla.fichaje { align-items: center; justify-content: center; gap: 10px; background: radial-gradient(ellipse at 50% 40%, #2a1d47 0%, var(--fondo) 70%); }
+.pantalla.fichaje h2 { margin: 0; font-size: 30px; }
+.fichaje-cartas { display: flex; gap: 28px; margin-top: 10px; perspective: 1200px; }
+.fichaje-carta { position: relative; width: 200px; height: 360px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.3,1.2); }
+.fichaje-carta.vuelta { transform: rotateY(180deg); }
+.fichaje-carta > div { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px; }
+.fc-dorso {
+  display: grid; place-items: center; font-size: 56px; border: 3px solid #6d5bd0;
+  background: repeating-linear-gradient(45deg, #2c2357 0 12px, #241c48 12px 24px);
+}
+.fichaje-carta .fc-frente { transform: rotateY(180deg); width: 100%; height: auto; }
+.fichaje-carta.elegible { cursor: pointer; }
+.fichaje-carta.con-detalle .fc-frente { box-shadow: 0 0 0 4px #93c5fd, 0 10px 24px rgba(0,0,0,.6); }
+.fichaje-carta.elegible:hover { transform: rotateY(180deg) translateY(-8px); }
+.fichaje-carta.elegible:hover .fc-frente { box-shadow: 0 0 0 4px var(--dorado), 0 10px 24px rgba(0,0,0,.6); }
+.fichaje-carta.diamante .fc-frente { animation: diamante 1.6s ease-in-out infinite; }
+@keyframes diamante {
+  0%, 100% { box-shadow: 0 0 18px 4px rgba(125, 211, 252, .55), 0 0 0 3px #7dd3fc; }
+  50% { box-shadow: 0 0 42px 14px rgba(167, 139, 250, .7), 0 0 0 3px #e0f2fe; }
+}
+.fichaje-suerte { min-height: 1.6em; font-size: 20px; font-weight: 800; color: #bae6fd; text-shadow: 0 0 12px rgba(125, 211, 252, .8); }
+
+/* ---------- equipacion: colores de cada equipo en las fichas, escudos y la pantalla para elegir ---------- */
+/* la remera: borde del color principal y un anillo del secundario; el numero, en el principal con borde del secundario */
+.ficha.azul { outline: 2px solid var(--azul-2); }
+.ficha.rojo { outline: 2px solid var(--rojo-2); }
+.ficha.azul .camiseta { color: var(--azul-txt); }
+.ficha.rojo .camiseta { color: var(--rojo-txt); }
+.ficha.con-cara.azul .camiseta { background: var(--azul); border-color: var(--azul-2); color: var(--azul-txt); }
+.ficha.con-cara.rojo .camiseta { background: var(--rojo); border-color: var(--rojo-2); color: var(--rojo-txt); }
+.grilla-corner .ficha, .cg-jug { outline: none; }
+.escudo-mini { display: inline-block; width: 26px; height: 26px; vertical-align: middle; margin-right: 6px; }
+.escudo-mini:empty { display: none; }
+.escudo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.run-equipo-tit h3 { display: flex; align-items: center; }
+
+.eq-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.3fr); gap: 32px; padding: 24px 32px; overflow: auto; }
+.eq-vista { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: radial-gradient(ellipse at 50% 40%, #1b2a20, transparent 70%); border-radius: 16px; }
+.eq-escudo-grande { width: 150px; height: 150px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+.eq-remera { width: 190px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.5)); }
+.eq-ficha { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--suave); }
+.eq-ficha .ficha { width: 64px; height: 64px; }
+.eq-opciones h3 { margin: 18px 0 8px; font-size: 14px; color: var(--suave); text-transform: uppercase; letter-spacing: .08em; }
+.eq-opciones h3:first-child { margin-top: 0; }
+.eq-escudos { display: flex; flex-wrap: wrap; gap: 10px; }
+.eq-escudo { width: 64px; height: 64px; padding: 6px; border-radius: 12px; border: 2px solid var(--borde); background: var(--tarjeta); }
+.eq-escudo.elegido { border-color: var(--dorado); box-shadow: 0 0 0 2px var(--dorado); }
+.eq-subir { display: inline-block; margin-top: 10px; cursor: pointer; }
+.eq-colores { display: flex; flex-wrap: wrap; gap: 8px; }
+.eq-color { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); }
+.eq-color:hover { transform: scale(1.1); }
+.eq-color.elegido { border-color: #fff; box-shadow: 0 0 0 3px var(--dorado); }
+
+/* ---------- la carta sin relleno: el marco va pegado a la imagen y sus stats (.pc-carta) ---------- */
+.pcard { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+.pcard .pc-carta {
+  position: relative; flex: none; display: flex; flex-direction: column; container-type: inline-size;
+  /* lo mas grande que entra: el alto de la imagen (ancho / --ar) mas los stats (~20% del alto, minimo 42px) */
+  width: min(100cqw, (100cqh - max(42px, 20cqh)) * (var(--ar)));
+  border: 3px solid var(--borde); border-radius: 10px; background: #0f151c; box-shadow: 0 4px 12px rgba(0,0,0,.5);
+  transition: box-shadow .15s;
+}
+.pcard.azul .pc-carta { border-color: var(--azul); }
+.pcard.rojo .pc-carta { border-color: var(--rojo); }
+.pcard .pc-imgcaja { width: 100%; border-radius: 7px 7px 0 0; overflow: hidden; }
+.pcard .pc-stats { border-radius: 0 0 7px 7px; }
+.pcard .pc-img.sin-img { border: 3px solid var(--borde); border-radius: 10px; }
+/* los estados se marcan en la carta, no en todo el lugar */
+.pcard.pelota, .pcard.ctrl, .pcard.elegida, .pcard.clicable:hover, .pcard.clicable.offside:hover { box-shadow: none; }
+.pcard.ctrl .pc-carta, .pcard.elegida .pc-carta { box-shadow: 0 0 0 3px var(--dorado), 0 4px 12px rgba(0,0,0,.5); }
+.pcard.clicable:hover .pc-carta { box-shadow: 0 0 0 3px var(--dorado), 0 8px 18px rgba(0,0,0,.55); }
+.pcard.clicable.offside:hover .pc-carta { box-shadow: 0 0 0 3px #fb923c, 0 8px 18px rgba(0,0,0,.55); }
+.pl-banco .pcard.pl-carta:hover { box-shadow: none; }
+.pl-banco .pcard.pl-carta:hover .pc-carta, .pl-banco .pcard.elegida .pc-carta { box-shadow: 0 0 0 3px var(--dorado), 0 8px 18px rgba(0,0,0,.55); }
+.fichaje-carta.elegible:hover .fc-frente { box-shadow: none; }
+.fichaje-carta.elegible:hover .fc-frente .pc-carta { box-shadow: 0 0 0 4px var(--dorado), 0 10px 24px rgba(0,0,0,.6); }
+.fichaje-carta.diamante .fc-frente { animation: none; }
+.fichaje-carta.diamante .fc-frente .pc-carta { animation: diamante 1.6s ease-in-out infinite; }
+/* la camiseta y la C, sobre la carta */
+.pcard .pc-carta .pc-camiseta { z-index: 2; }
+/* el que tiene la pelota: una ficha con la pelota, afuera de la esquina de arriba */
+.pc-balon {
+  position: absolute; left: -13px; top: -13px; z-index: 4; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 17px; line-height: 1;
+  background: #fff; border: 2px solid var(--dorado); box-shadow: 0 2px 6px rgba(0,0,0,.6);
+}
+.pcard .pc-carta:has(.pc-balon) .pc-capitan { top: 22px; }
+/* en la mesa el lugar de cada carta es transparente: que ocupe todo el alto de la fila, asi la carta usa todo el ancho */
+.mesa-cartas .pcard { aspect-ratio: auto; height: calc(100cqh - 8px); align-self: flex-end; }
+/* el pie (pase / rol y energia) en una sola linea, sin fondo: le deja mas alto a la carta */
+.mesa-cartas .pcard .pc-pie { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 6px; padding: 3px 2px 0; background: none; }
+.mesa-cartas .pcard .pc-estado { font-size: 10.5px; }
+.mesa-cartas .pcard .pips i { width: 8px; height: 10px; }
+.mesa-cartas .pcard .pc-carta { width: min(100cqw, (100cqh - max(38px, 20cqh)) * (var(--ar))); }
+
+/*
+ * Humo (Sigilo / Estrella): el jugador se ve en gris, medio transparente, envuelto en humo que se mueve.
+ * Solo lo ve el que ataca (o el que defiende con Metavision): para el rival ese pase no existe.
+ */
+.ficha.humo { isolation: isolate; filter: grayscale(1) brightness(.92) contrast(1.1); opacity: .82; border-color: #cbd5e1 !important; border-style: dashed; }
+.ficha.humo::before, .ficha.humo::after {
+  content: ""; position: absolute; border-radius: 50%; pointer-events: none; z-index: -1;
+}
+.ficha.humo::before {
+  inset: -38%;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(226,232,240,.75) 0 18%, transparent 42%),
+    radial-gradient(circle at 70% 35%, rgba(203,213,225,.7) 0 16%, transparent 40%),
+    radial-gradient(circle at 55% 72%, rgba(148,163,184,.75) 0 20%, transparent 46%),
+    radial-gradient(circle at 22% 70%, rgba(100,116,139,.6) 0 14%, transparent 38%);
+  filter: blur(4px);
+  animation: humo-gira 6s linear infinite, humo-late 2.6s ease-in-out infinite alternate;
+}
+.ficha.humo::after {
+  inset: -20% -10% 30%;
+  background:
+    radial-gradient(circle at 35% 80%, rgba(241,245,249,.55) 0 12%, transparent 30%),
+    radial-gradient(circle at 65% 70%, rgba(203,213,225,.5) 0 10%, transparent 28%);
+  filter: blur(3px);
+  animation: humo-sube 2.2s ease-out infinite;
+}
+@keyframes humo-gira { to { transform: rotate(360deg); } }
+@keyframes humo-late { from { opacity: .7; scale: .94; } to { opacity: 1; scale: 1.06; } }
+@keyframes humo-sube { 0% { transform: translateY(14%) scale(.8); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-38%) scale(1.25); opacity: 0; } }
+/* el receptor aparece de entre el humo cuando le llega el pase */
+.ficha.sale-humo { animation: sale-humo .9s ease-out both; }
+.actor.sale-humo { animation: sale-humo-actor .9s ease-out both; }
+@keyframes sale-humo { from { opacity: 0; filter: grayscale(1) blur(6px); } 60% { opacity: .9; } to { opacity: 1; filter: grayscale(.4) blur(0); } }
+@keyframes sale-humo-actor { from { opacity: 0; filter: grayscale(1) blur(6px); transform: translate(-50%, -50%) scale(1.3); } to { opacity: 1; filter: grayscale(.4) blur(0); transform: translate(-50%, -50%) scale(1); } }
+
+/* la flecha al que esta con humo: gris, con una estela que se deshilacha */
+.flecha.humo > path { stroke: #e2e8f0; stroke-dasharray: 3 9; opacity: .85; }
+.flecha.humo > path.estela-humo { stroke: #94a3b8; stroke-width: 16; stroke-dasharray: none; opacity: .45; filter: url(#humo-f); }
+.flecha.humo > path.toque { stroke: transparent; }
+.flecha.humo .etiqueta rect { fill: #1e293b; stroke: #cbd5e1; stroke-dasharray: 3 3; }
+.flecha.humo .etiqueta text { fill: #e2e8f0; }
+.flecha.humo.activa > path:not(.estela-humo):not(.toque) { stroke: #f8fafc; }
+
+/* la carta de la mesa: gris, con humo que pasa por encima */
+.pcard.humo, .pcard.en-cancha.humo { filter: grayscale(.9) brightness(.9) contrast(1.08); box-shadow: 0 0 0 2px #94a3b8, 0 0 18px 4px rgba(203,213,225,.35), 0 4px 12px rgba(0,0,0,.5); }
+.pcard.humo:hover { filter: grayscale(.6); }
+.pcard.humo::after {
+  content: ""; position: absolute; inset: -20%; pointer-events: none; z-index: 2;
+  background:
+    radial-gradient(ellipse at 20% 75%, rgba(226,232,240,.45) 0 12%, transparent 34%),
+    radial-gradient(ellipse at 75% 60%, rgba(203,213,225,.4) 0 10%, transparent 30%),
+    radial-gradient(ellipse at 45% 30%, rgba(148,163,184,.35) 0 14%, transparent 36%);
+  filter: blur(6px);
+  animation: humo-carta 7s ease-in-out infinite alternate;
+}
+@keyframes humo-carta { from { transform: translate(-6%, 4%) rotate(-4deg); } to { transform: translate(6%, -5%) rotate(5deg); } }
+.pcard .txt-humo { color: #e2e8f0; font-weight: 800; letter-spacing: .02em; }
+
+/* cargas de Sigilo / Estrella en la carta */
+/* ---------- barra de carga (Sigilo / Estrella / Ballesta), abajo de la carta ----------
+ * un paralelogramo por carga del color de la calidad (--c1 claro, --c2 medio, --c3 oscuro) y al final el logo:
+ * chico y apagado mientras carga; con la barra llena (.lista) crece y brilla; en juego (.activa) explota */
+/* todo en cqw del pie (= el ancho de la carta), asi crece y achica con la carta */
+.pcard .pc-pie { container-type: inline-size; }
+.pcard .pc-carga {
+  width: 100%; display: flex; align-items: center; gap: 4cqw; padding: 1cqw 1cqw 1cqw 4cqw; position: relative;
+}
+.pc-carga .segs { flex: 1; display: flex; gap: 3.5cqw; min-width: 0; }
+.pc-carga .seg {
+  flex: 1; height: max(6px, 11cqw); transform: skewX(-22deg); border-radius: 2px;
+  background: color-mix(in srgb, var(--c2) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c2) 45%, transparent);
+  transition: background .25s, box-shadow .25s;
+}
+.pc-carga .seg.llena {
+  background: linear-gradient(180deg, var(--c1), var(--c2) 55%, var(--c3));
+  border-color: var(--c1);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c2) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.pc-carga .carga-logo {
+  flex: none; width: 20cqw; height: 20cqw; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c2) 35%, #1b2430), #0b0f14);
+  border: 2px solid color-mix(in srgb, var(--c2) 40%, transparent);
+  transition: width .3s cubic-bezier(.3,1.6,.5,1), height .3s cubic-bezier(.3,1.6,.5,1), margin .3s;
+  z-index: 2;
+}
+.pc-carga .carga-logo img { width: 100%; height: 100%; display: block; filter: grayscale(.6) brightness(.7); opacity: .6; transition: filter .3s, opacity .3s; }
+
+/* barra llena: el logo grande y reluciente, saliendo para arriba de la barra */
+.pc-carga.lista .seg.llena { animation: seg-lista 1s ease-in-out infinite alternate; }
+.pc-carga.lista .carga-logo {
+  width: 40cqw; height: 40cqw; margin: -20cqw -3cqw -8cqw 0; border-color: var(--c1);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c1) 55%, transparent), transparent 70%);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--c2) 85%, transparent), 0 0 30px 8px color-mix(in srgb, var(--c2) 45%, transparent);
+  animation: logo-lista 1.1s ease-in-out infinite alternate;
+}
+.pc-carga.lista .carga-logo img { filter: drop-shadow(0 0 4px var(--c1)) brightness(1.15); opacity: 1; }
+/* rayos girando detras del logo */
+.pc-carga.lista .carga-logo::before {
+  content: ""; position: absolute; inset: -11cqw; border-radius: 50%; z-index: -1;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c1) 75%, transparent) 0 10deg, transparent 10deg 30deg);
+  mask: radial-gradient(circle, transparent 38%, #000 42%, transparent 72%);
+  -webkit-mask: radial-gradient(circle, transparent 38%, #000 42%, transparent 72%);
+  animation: rayos 4s linear infinite;
+}
+@keyframes seg-lista { from { filter: brightness(1); } to { filter: brightness(1.35); box-shadow: 0 0 12px var(--c2), inset 0 1px 0 #fff; } }
+@keyframes logo-lista { from { transform: scale(1); } to { transform: scale(1.1); } }
+@keyframes rayos { to { transform: rotate(360deg); } }
+
+/* habilidad en juego: todavia mas grande, rayos rapidos y una onda que sale */
+.pc-carga.activa .carga-logo {
+  width: 48cqw; height: 48cqw; margin: -26cqw -4cqw -9cqw 0; border-width: 3px; border-color: #fff;
+  box-shadow: 0 0 18px 6px var(--c1), 0 0 44px 16px color-mix(in srgb, var(--c2) 70%, transparent), 0 0 80px 26px color-mix(in srgb, var(--c2) 35%, transparent);
+  animation: logo-activa .55s ease-in-out infinite alternate;
+}
+.pc-carga.activa .carga-logo::before { animation-duration: 1.2s; inset: -17cqw; }
+.pc-carga.activa .carga-logo::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--c1);
+  animation: onda-hab 1s ease-out infinite;
+}
+.pc-carga.activa .seg { background: linear-gradient(180deg, #fff, var(--c1) 40%, var(--c2)); box-shadow: 0 0 10px var(--c1); }
+@keyframes logo-activa { from { transform: scale(1) rotate(-6deg); } to { transform: scale(1.18) rotate(6deg); } }
+@keyframes onda-hab { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+.pcard.hab-activa .pc-pie { overflow: visible; }
+
+/* ---------- energia: 4 rayos en columna al costado derecho de la imagen (los que faltan, grises) ---------- */
+.pcard .pc-energia {
+  position: absolute; right: 2cqw; bottom: 3cqw; z-index: 2;
+  display: flex; flex-direction: column; gap: 1.5cqw; padding: 2.5cqw 1.8cqw; border-radius: 99px;
+  background: rgba(11,15,20,.78); border: 1px solid rgba(250,204,21,.35); box-shadow: 0 1px 4px rgba(0,0,0,.6); line-height: 0; pointer-events: none;
+}
+.pcard .pc-energia i { display: block; width: 12cqw; height: 13cqw; min-width: 10px; min-height: 11px; }
+.pcard .pc-energia i svg { width: 100%; height: 100%; fill: #9ca3af; opacity: .38; }
+.pcard .pc-energia i.lleno svg { fill: var(--dorado); opacity: 1; filter: drop-shadow(0 0 3px rgba(250,204,21,.9)); }
+.pcard .pc-energia.seco { box-shadow: 0 0 0 2px rgba(239,68,68,.8), 0 1px 4px rgba(0,0,0,.6); }
+
+/* ---------- Estrella en juego: la carta entera se ilumina ---------- */
+.pcard.brilla { z-index: 3; }
+.pcard.brilla .pc-carta {
+  border-color: #fff6c2;
+  box-shadow: 0 0 0 3px #ffe27a, 0 0 24px 8px rgba(255,226,122,.9), 0 0 60px 24px rgba(250,204,21,.55), 0 0 110px 40px rgba(250,204,21,.25);
+  animation: carta-brilla 1s ease-in-out infinite alternate;
+}
+.pcard.brilla .pc-imgcaja img:first-child { filter: brightness(1.18) saturate(1.15); }
+/* un reflejo de luz que barre la carta */
+.pcard.brilla .pc-imgcaja::after {
+  content: ""; position: absolute; inset: -20%; z-index: 1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.75) 48%, rgba(255,240,170,.5) 52%, transparent 65%);
+  animation: barrido 1.6s ease-in-out infinite;
+}
+@keyframes carta-brilla { from { filter: brightness(1); } to { filter: brightness(1.12); } }
+@keyframes barrido { from { transform: translateX(-70%); } to { transform: translateX(70%); } }
+@media (prefers-reduced-motion: reduce) {
+  .pc-carga .carga-logo, .pc-carga .carga-logo::before, .pc-carga .carga-logo::after, .pc-carga .seg,
+  .pcard.brilla .pc-carta, .pcard.brilla .pc-imgcaja::after { animation: none !important; }
+}
+
+.cartel.humo { background: #1e293b; border-color: #cbd5e1; color: #e2e8f0; }
+.cartel.cartel-estrella {
+  z-index: 4; font-size: 13px; background: #0b0f14; border: 2px solid var(--dorado); color: var(--dorado);
+  translate: 0 -46px; pointer-events: none;
+  animation: aparecer .3s ease-out both, desvanecer .5s ease-in 3s forwards;
+}

@@ -9,54 +9,39 @@
 <body>
   <header class="barra">
     <div class="marcador">
-      <span class="equipo azul">Azul <small>(vos)</small></span>
+      <span class="equipo azul"><span class="escudo-mini" id="escudo-azul"></span>Vos</span>
       <span class="goles" id="goles">0 - 0</span>
-      <span class="equipo rojo">Rojo <small>(bot)</small></span>
+      <span class="equipo rojo"><span class="escudo-mini" id="escudo-rojo"></span><span id="nombre-rojo">Rival</span></span>
     </div>
+    <div class="barra-objetivos" id="barra-objetivos" hidden></div>
     <div class="info-turno">
       <span id="turno">Turno 0 / 40</span>
       <div class="reloj"><div id="reloj-barra"></div></div>
     </div>
-    <button class="btn-sec" id="btn-nuevo">Nuevo partido</button>
+    <div class="barra-botones">
+      <button class="btn-sec" id="btn-nuevo">Nuevo partido</button>
+      <button class="btn-sec" id="btn-menu">Menú</button>
+    </div>
   </header>
 
   <main class="layout">
+    <!-- la protagonista: la cancha ocupa todo el alto de la izquierda -->
     <section class="cancha-col">
-      <div id="rol" class="rol"></div>
       <div class="cancha-wrap">
         <div class="arco arriba"></div>
         <div class="cancha" id="cancha"></div>
         <div class="arco abajo"></div>
       </div>
-      <div class="leyenda">
-        <span><i class="l-punteada"></i> pase</span>
-        <span><i class="l-tiro"></i> tiro</span>
-        <span><b class="mini">M</b> marca al receptor</span>
-        <span><b class="mini">P</b> protege la zona</span>
-        <span><b class="mini">L</b> último defensor (línea del offside)</span>
-        <span><b class="mini persist">·</b> sigue del turno anterior</span>
-        <span><b class="mini">7</b> camiseta (el 1 es el arquero)</span>
-        <span><span class="pips"><i class="lleno"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i><i class="lleno"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i></span> energía (2 de 4)</span>
-        <span><i class="l-alcance"></i> hasta donde llega el defensor libre</span>
-      </div>
     </section>
 
-    <section class="centro-col">
-      <div class="mesa" id="mesa">
-        <div class="mesa-fila rival">
-          <div class="mesa-titulo"><span class="t-rojo">Rojo</span> <small>rival</small></div>
-          <div class="mesa-cartas" id="mesa-rival"></div>
-        </div>
-        <div class="mesa-fila propia">
-          <div class="mesa-titulo"><span class="t-azul">Azul</span> <small>tus jugadores</small></div>
-          <div class="mesa-cartas" id="mesa-propia"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="consola">
+    <!-- abajo de la cancha: la toma de decisiones, en horizontal -->
+    <section class="decision">
+      <div id="rol" class="rol"></div>
       <div class="tarjeta opciones-zona compacto" id="acciones"></div>
+    </section>
 
+    <!-- a la derecha, angosta: que paso y el resto de la info -->
+    <section class="consola">
       <div class="tarjeta">
         <h2>Qué pasó</h2>
         <ul class="eventos" id="eventos"><li class="vacio">Todavía no hubo jugadas.</li></ul>
@@ -73,35 +58,77 @@
       </details>
 
       <details class="tarjeta">
+        <summary>Referencias de la cancha</summary>
+        <div class="leyenda">
+          <span><i class="l-punteada"></i> pase</span>
+          <span><i class="l-tiro"></i> tiro</span>
+          <span><b class="mini">M</b> marca al receptor</span>
+          <span><b class="mini">P</b> protege la zona</span>
+          <span><b class="mini">L</b> último defensor (línea del offside)</span>
+          <span><b class="mini persist">·</b> sigue del turno anterior</span>
+          <span><b class="mini">7</b> camiseta (el 1 es el arquero)</span>
+          <span><span class="pips"><i class="lleno"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i><i class="lleno"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-7z"/></svg></i></span> energía (2 de 4)</span>
+          <span><i class="l-alcance"></i> hasta donde llega el defensor libre</span>
+        </div>
+      </details>
+
+      <details class="tarjeta">
         <summary>Cómo se juega</summary>
         <ul class="ayuda">
           <li>Vos sos <b class="t-azul">Azul</b> y atacás hacia arriba. El bot es <b class="t-rojo">Rojo</b>.</li>
-          <li>Cada turno el atacante elige un pase (las flechas, con su %), <b>disparar</b> si está cerca del arco, o <b>avanzar</b> a una casilla vecina (arriba, abajo, izquierda o derecha). El defensor libre elige qué hacer <b>a la vez</b>. Después se revelan y se resuelven.</li>
+          <li>Cada turno el atacante elige un pase (tocando su flecha en la cancha, con su %), <b>disparar</b> si está cerca del arco, o <b>avanzar</b> a una casilla vecina (arriba, abajo, izquierda o derecha). El defensor libre elige qué hacer <b>a la vez</b>. Después se revelan y se resuelven.</li>
           <li>⚽ <b>Disparar</b> es un botón aparte (sin flecha). Se puede patear desde el área (B1/C1, lo mejor), desde B2/C2 (−2) o desde A2/D2 (−4, pésimo). Se abre el arco visto de frente, dividido en 6 zonas: tocás exactamente dónde patear (para el ángulo, tocá la punta).</li>
-          <li>🎯 <b>Centrar</b>: pelota por arriba a la casilla que quieras (Pase contra 8, −1 si es lejos). Va el compañero más cercano y el defensor más cercano (en esa casilla o una vecina; el que ya está ahí, +2). Si no llega ningún compañero, es del rival. Los compañeros que están en offside no pueden ir a buscarlo. Si el defensor libre marcaba al que va, lo sigue: queda 2 contra 1 (+2 para la defensa). Con el centro todos se reacomodan alrededor de donde cae la pelota. Al área puede salir el arquero a cortarlo.</li>
+          <li>🎯 <b>Centrar</b>: pelota por arriba a la casilla que quieras (Pase contra 8, −1 si es lejos). Va el compañero más cercano y el defensor más cercano (en esa casilla o una vecina; el que ya está ahí, +2). Si no llega ningún compañero, es del rival. Los compañeros que están en offside no pueden ir a buscarlo. Si el defensor libre marcaba al que va, lo sigue: queda 2 contra 1 (+2 para la defensa). Con el centro todos se reacomodan alrededor de donde cae la pelota. Al área elegís además el punto de la grilla fina, como en un córner: cuanto más lejos del arco, menos sale el arquero (Posicionamiento + d10: 13 al área chica, 16 al punto penal; al borde del área no sale nunca). Pero un pelotazo desde 3 casillas o más lo sale a cortar seguro. Si sale, Atajada contra el Salto del que va.</li>
           <li>🟡 <b>Duelo aéreo</b> (el turno siguiente): Salto + d10. Antes, cada uno elige en secreto qué hace si gana: el que ataca, pase de cabeza, cabezazo al arco (en el área) o control (−2 al salto, pero se queda la pelota con +2 para moverse); el que defiende, pase de cabeza o despejar. Empate = pelota libre; ganar por 2 o menos = −2 a lo que hagas. Si gana el que ataca, <b>jugada rápida</b>: todos quedan donde estaban.</li>
           <li>🧱 <b>Despeje</b> (Cabezazo + d10): 9 o menos, pelota libre cerca; 10 a 13, córner (si es en el área) o lateral; 14 o más, lateral (de afuera del área, una fila más lejos). El lateral es una jugada normal para el que no despejó.</li>
-          <li>🚩 <b>Córner</b>: el área se ve como una grilla fina. El que ataca elige a quién tirarla (8 si nadie lo marca, 11 con un rival pegado, 13 con dos); el que defiende puede moverse un punto. Siempre hay duelo aéreo. Al área chica el arquero sale más.</li>
-          <li>El arquero se tira a una zona: si adivina la zona exacta ataja seguro, si adivina el lado tiene +1, y si se tira al otro palo (una columna de por medio) y el tiro es desde el área, es gol. Cuando defendés, elegís vos dónde se tiran tus guantes.</li>
-          <li>Dentro del área, que te presionen resta −1 (si el defensor estaba a 2 casillas llega tarde y no resta). De afuera no hay presión. Un defensor en tu casilla tapa el cruzado y uno en la casilla de adelante tapa el recto: patear a un lado tapado resta −1.</li>
+          <li>🚩 <b>Córner</b>: el área se ve como una grilla fina. El que ataca elige a quién tirarla: Pelota parada + d10 contra 8 si nadie lo marca, 11 con un rival pegado, 13 con dos; el que defiende puede moverse un punto. Siempre hay duelo aéreo. Al área chica el arquero sale más.</li>
+          <li>El arquero se tira a una zona: si adivina la zona exacta ataja seguro, si adivina la columna solo tira Atajada, y si se tira a otra columna, además de ganar con Atajada tiene que pasar una tirada de Reflejos (más difícil si se tiró al otro palo). Cuando defendés, elegís vos dónde se tiran tus guantes.</li>
+          <li>⚡ <b>Habilidades</b> (las de cada jugador, en data/jugadores.txt): <b>⚓ Ancla</b>: si es el defensor que controlás, se mueve una casilla como mucho, pero si se queda quieto tiene +10 a Defensa en su casilla. <b>🧱 Central</b>: cuando tapa un lado del arco resta −2 al tiro en vez de −1. <b>👁 Metavisión</b>: con la pelota ve un pase al espacio (la flecha azul): un compañero que ya está en la cancha pica una casilla hacia adelante (o dos por la banda) para recibirlo. El offside se mira desde donde sale corriendo. El rival no lo ve, salvo que el defensor que controla también tenga Metavisión. <b>♻ Recuperador</b>: en una pelota libre (salvo la de un pase impreciso) la agarra él sí o sí si está a 2 casillas o menos; si no está en la jugada, aparece donde quedó la pelota y sigue la jugada con él. Con dos Recuperadores, gana el que no está en la jugada; si están los dos (o ninguno), el más cercano, y si no 50/50. <b>🗼 Torre</b>: +2 al Salto en todos los duelos aéreos (atacando, defendiendo y contra el arquero que sale). <b>🏃 Lateral</b>: si avanza hacia adelante por la banda (columna A o D) sigue una casilla más; primero gana el duelo con el que lo presiona y después, si hay alguien en la casilla siguiente, otro duelo con él. <b>⚔ Duelista</b>: +2 en los duelos 1 contra 1: regate o defensa sin ayuda, duelo aéreo sin un segundo defensor, el arquero que sale a cortar contra el que salta, y el tiro mano a mano (nadie tapa ese lado ni presiona: +2 al que patea y al arquero). <b>🦅 Vuelo</b> (arqueros): +1 a la Atajada si el tiro o el cabezazo va a una esquina (al palo, arriba o abajo). <b>Ⓒ Capitanes</b> (columna capitan de data/jugadores.txt, ver data/capitanes.txt): <b>🗣 Voz de mando</b>: los jugadores de plata y bronce de su equipo tienen +1 en todas sus tiradas. <b>🧱 Muralla</b>: si el capitán está en el área defendiendo, su arquero tiene +1 para atajar (si el capitán es el arquero, siempre).</li>
+          <li>Presionar solo sirve si el de la pelota avanza (lo obliga a un duelo): si pasa, patea o centra, juega antes de que llegue el defensor. Dentro del área, cada defensor que ya está encima del que patea resta −1; de afuera no. Un defensor en tu casilla tapa el cruzado y uno en la casilla de adelante tapa el recto (si pateás desde la banda, A o D, la de adelante es la de la diagonal hacia el arco: desde A2, B1): patear a un lado tapado resta −1 por cada defensor que lo tapa (−2 si es un <b>🧱 Central</b>).</li>
           <li>Pase a 2 casillas con un defensor en la casilla del medio: −2, y si falla lo corta ese defensor. A 3 casillas es un pase largo por arriba (curva) y no le molesta nadie en el camino.</li>
           <li>🚩 Fuera de juego: la línea naranja marca al último defensor (<b>L</b>), que siempre está dos filas más atrás que la pelota. Un pase a un compañero más adelantado que esa línea, en campo rival, es offside y tiro libre para el rival.</li>
           <li>Avanzar no muestra %: si en la casilla hay un defensor protegiendo, o si te presionan, hay duelo de Regate contra Defensa.</li>
           <li>Los % ya cuentan a los defensores que ves. Lo único que no sabés es qué eligió el defensor libre del rival: si adivina tu jugada, la complica.</li>
+          <li>📋 <b>Plantilla</b> (desde el Menú): cada jugador aparece más seguido en la casilla donde lo pusiste, un poco menos en las de al lado y menos por cada fila más lejos. Las camisetas van de atrás para adelante (#2 el más atrasado).</li>
           <li>Cada equipo tiene 6 jugadores de campo (#2 a #7) y el arquero (#1). No están siempre todos en la jugada: cuántos defienden depende de dónde está la pelota.</li>
           <li>El defensor libre (borde amarillo) es uno al azar de los que no están en la jugada, y arranca a 1 o 2 casillas del de la pelota.</li>
-          <li>⚡ <b>Energía</b>: cada jugador tiene hasta 4. Moverte gasta 1 por casilla (la diagonal cuenta 1) más 1 por moverte (1 casilla = 2, 2 casillas = 3) y no podés ir más lejos de lo que te alcanza. Al final de cada turno todos recuperan +1, menos el que corrió: si te moviste, ese turno no recuperás.</li>
+          <li>⚡ <b>Energía</b>: cada jugador tiene hasta 4. Moverte gasta 1 por casilla (la diagonal cuenta 1) más 1 por moverte (1 casilla = 2, 2 casillas = 3) y no podés ir más lejos de lo que te alcanza. Al final de cada turno recuperan +1 solo los que estuvieron en juego (el de la pelota, los que pueden recibir, los que defienden y los del córner o el duelo aéreo), menos el que corrió: si te moviste, ese turno no recuperás. Los que quedaron en el mazo no recuperan.</li>
           <li>Si no te alcanza la energía igual podés moverte 1 casilla, pero cansado: pesás menos al adivinar la jugada y tenés −2 en los duelos.</li>
-          <li>⚡ El de la pelota también gasta: <b>tirar</b> −1 desde el área y −2 de afuera; <b>centrar</b> −1 por cada casilla de distancia. Pasar y avanzar no gastan. Si no te alcanza, lo hacés igual pero con −2 a la tirada.</li>
+          <li>⚡ El de la pelota también gasta: <b>tirar</b> −1 (desde el área o de afuera); <b>centrar</b> −1 por cada casilla de distancia. Pasar y avanzar no gastan. Si no te alcanza, lo hacés igual pero con −2 a la tirada.</li>
           <li><b>Descansar</b>: protegés la casilla donde estás sin moverte y recuperás +1 extra (+2 en total ese turno).</li>
           <li>Si recibís un pase en una casilla donde te marcaban o protegían, ese defensor te sigue y queda <b>encima</b>: −1 a pases y tiros, y cualquier avance es duelo contra él. Cerca del arco, los defensores que ya estaban se quedan en su lugar.</li>
           <li><b>Presionar</b>: va a encimar al de la pelota. Si el de la pelota avanza o tira, lo complica. Si pasa, solo le resta 1. Se resuelve al toque.</li>
           <li><b>Marcar</b>: después elegís a qué jugador rival (tocándolo en la cancha). Tapa el pase a ese jugador y lo seguís marcando el turno siguiente.</li>
           <li><b>Proteger</b>: después elegís cualquier casilla, aunque ahora no tape nada. Tapa pases y avances a esa casilla y te quedás ahí el turno siguiente: sirve para pensar una jugada adelante.</li>
           <li>Tiradas: d10 + stat/10. Todos tienen 70 (+7). En los empates gana el que defiende.</li>
+          <li>🔗 <b>Sinergia de equipo</b> (club de cada jugador en data/jugadores.txt, ver data/equipo.txt): si en tu plantel hay 3 o más del mismo club, +0,5 a la stat del club; con 5 o más, +1; los 7, +2. <b>Young Boys</b> suma al Pase de todo el plantel y <b>Parma</b> a la Atajada del arquero. El +0,5 solo se nota si la stat termina en 5 o más (75 → 80 = +1 a la tirada).</li>
           <li>El partido dura 40 turnos.</li>
         </ul>
       </details>
+    </section>
+
+    <!-- zona extra abajo de la mesa: queda libre para algo que se agrega mas adelante -->
+    <section class="extra" id="extra"></section>
+
+    <section class="centro-col">
+      <div class="mesa" id="mesa">
+        <div class="mesa-fila rival">
+          <div class="mesa-titulo"><span class="t-rojo">Rival</span> <small>rival · en juego este turno</small> <span class="sinergias" id="sinergia-rival"></span></div>
+          <div class="mesa-juego">
+            <div class="mazo rojo" id="mazo-rival"></div>
+            <div class="mesa-cartas" id="mesa-rival"></div>
+          </div>
+        </div>
+        <div class="mesa-fila propia">
+          <div class="mesa-titulo"><span class="t-azul">Vos</span> <small>tus jugadores · tocá una carta para pasarle (o la tuya con la pelota para avanzar)</small> <span class="sinergias" id="sinergia-propia"></span></div>
+          <div class="mesa-juego">
+            <div class="mazo azul" id="mazo-propia"></div>
+            <div class="mesa-cartas" id="mesa-propia"></div>
+          </div>
+        </div>
+      </div>
+      <!-- cuando se patea al arco, el arco grande ocupa el lugar de la mesa -->
+      <div class="vista-arco" id="vista-arco"></div>
     </section>
   </main>
 
@@ -111,7 +138,153 @@
     <div class="modal-caja">
       <h2 id="modal-titulo">Final</h2>
       <p id="modal-texto"></p>
+      <ul class="modal-objetivos" id="modal-objetivos" hidden></ul>
       <button class="btn-prim" id="btn-revancha">Jugar de nuevo</button>
+      <button class="btn-prim" id="btn-volver-run" hidden>Volver al recorrido</button>
+      <button class="btn-sec" id="btn-modal-menu">Menú</button>
+    </div>
+  </div>
+
+  <!-- menu previo al partido (en el roguelike va a ser otra cosa: por ahora, Jugar y Plantilla) -->
+  <div class="pantalla menu" id="pantalla-menu">
+    <div class="menu-caja">
+      <h1>Fútbol <span>Roguelike</span></h1>
+      <p class="menu-sub">prototipo</p>
+      <div class="menu-botones" id="menu-principal">
+        <button class="btn-prim btn-grande" id="btn-jugar">Jugar</button>
+        <button class="btn-sec btn-grande" id="btn-probar">Probar</button>
+        <button class="btn-sec btn-grande" id="btn-equipacion">Equipación</button>
+      </div>
+      <!-- probar: lo de siempre, un partido suelto y la plantilla con todos los jugadores -->
+      <div class="menu-botones" id="menu-probar" hidden>
+        <button class="btn-prim btn-grande" id="btn-partido-rapido">Partido</button>
+        <button class="btn-sec btn-grande" id="btn-plantilla">Plantilla</button>
+        <button class="btn-sec" id="btn-probar-volver">← Volver</button>
+      </div>
+      <p class="menu-aviso" id="menu-aviso"></p>
+    </div>
+  </div>
+
+  <!-- las partidas guardadas: 3 casillas (partidas/casillaN.txt), vacias o con una partida para seguir -->
+  <div class="pantalla partidas" id="pantalla-partidas" hidden>
+    <div class="dir-caja">
+      <h2>Partidas</h2>
+      <p class="menu-sub">se guardan solas después de cada partido y fichaje</p>
+      <div class="casillas" id="casillas"></div>
+      <div class="dir-acciones">
+        <button class="btn-sec" id="partidas-volver">← Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- antes de empezar una partida: que tan exigente es la directiva y cuantos corazones tenes (tolerancia) -->
+  <div class="pantalla directiva" id="pantalla-directiva" hidden>
+    <div class="dir-caja">
+      <h2>Elegí la directiva</h2>
+      <p class="menu-sub">antes de cada partido te pone objetivos: si no los cumplís, perdés una vida</p>
+      <div class="dir-opciones" id="dir-opciones"></div>
+      <div class="tol-bloque" id="tol-bloque" hidden>
+        <h3>Elegí la tolerancia</h3>
+        <p class="menu-sub">cuántos corazones tenés: cuantos menos, menos errores te perdona</p>
+        <div class="dir-opciones" id="tol-opciones"></div>
+      </div>
+      <div class="dir-acciones">
+        <button class="btn-sec" id="dir-volver">← Volver</button>
+        <button class="btn-prim" id="dir-empezar" disabled>Empezar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- la partida: el recorrido de la temporada a la izquierda y el equipo a la derecha -->
+  <div class="pantalla run" id="pantalla-run" hidden>
+    <header class="pl-barra run-barra">
+      <button class="btn-sec" id="run-menu">← Menú</button>
+      <h2 id="run-titulo">Temporada 1</h2>
+      <span class="run-vidas" id="run-vidas"></span>
+      <span class="run-directiva" id="run-directiva"></span>
+      <span class="run-guardado" id="run-guardado"></span>
+      <button class="btn-sec" id="run-guardar">Guardar</button>
+      <button class="btn-sec" id="run-abandonar">Abandonar</button>
+    </header>
+    <div class="run-cuerpo">
+      <section class="run-mapa-col">
+        <div class="run-aviso" id="run-aviso" hidden></div>
+        <div class="run-mapa" id="run-mapa"></div>
+      </section>
+      <section class="run-lado">
+        <div class="tarjeta run-evento" id="run-evento"></div>
+        <div class="tarjeta">
+          <div class="run-equipo-tit"><h3><span class="escudo-mini" id="escudo-run"></span>Tu equipo</h3>
+            <span><button class="btn-sec" id="run-equipacion">Equipación</button> <button class="btn-sec" id="run-editar">Editar plantilla</button></span></div>
+          <div class="run-equipo" id="run-equipo"></div>
+          <p class="run-mazo-txt" id="run-mazo-txt"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- equipacion: escudo (uno de los de por defecto o un PNG propio) y los colores de la remera -->
+  <div class="pantalla equipacion" id="pantalla-equipacion" hidden>
+    <header class="pl-barra">
+      <button class="btn-sec" id="eq-volver">← Volver</button>
+      <h2>Equipación</h2>
+    </header>
+    <div class="eq-cuerpo">
+      <section class="eq-vista" id="eq-vista"></section>
+      <section class="eq-opciones">
+        <h3>Escudo</h3>
+        <div class="eq-escudos" id="eq-escudos"></div>
+        <label class="btn-sec eq-subir">Subir PNG<input type="file" accept="image/png" id="eq-png" hidden></label>
+        <h3>Color del escudo</h3>
+        <div class="eq-colores" id="eq-color-escudo"></div>
+        <h3>Remera principal</h3>
+        <div class="eq-colores" id="eq-color1"></div>
+        <h3>Remera secundaria</h3>
+        <div class="eq-colores" id="eq-color2"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- fichaje: tres cartas que se dan vuelta solas; elegís una -->
+  <div class="pantalla fichaje" id="pantalla-fichaje" hidden>
+    <h2 id="fichaje-titulo">Fichaje</h2>
+    <p class="menu-sub">elegí una carta para tu mazo · click derecho en una carta para ver qué hacen sus habilidades</p>
+    <div class="fichaje-cartas" id="fichaje-cartas"></div>
+    <p class="fichaje-suerte" id="fichaje-suerte"></p>
+  </div>
+
+  <!-- plantilla: el arquero y los 6 de campo, cada uno en la casilla donde suele aparecer -->
+  <div class="pantalla plantilla" id="pantalla-plantilla" hidden>
+    <header class="pl-barra">
+      <button class="btn-sec" id="pl-volver">← Volver</button>
+      <h2>Plantilla</h2>
+      <span class="pl-cuenta" id="pl-cuenta"></span>
+      <button class="btn-prim" id="pl-jugar">Jugar</button>
+    </header>
+    <div class="pl-cuerpo">
+      <section class="pl-cancha-col">
+        <div class="cancha-wrap pl-cancha-wrap">
+          <div class="arco arriba"></div>
+          <div class="cancha pl-cancha" id="pl-cancha"></div>
+          <div class="arco abajo"></div>
+        </div>
+        <div class="pl-arco" id="pl-arco" data-slot="arco"></div>
+        <div class="pl-roles" id="pl-roles"></div>
+      </section>
+      <section class="pl-lado">
+        <div class="tarjeta pl-ayuda">
+          <p>Arrastrá las cartas (o tocá una y después la casilla). Atacás hacia arriba.</p>
+          <p>Cada jugador aparece más seguido en su casilla, un poco menos en las de al lado y menos por cada fila más lejos. Pasá el mouse por uno para ver dónde suele aparecer.</p>
+          <p>El arco es solo para arqueros, y los arqueros solo van al arco.</p>
+          <p>Abajo del arco: arrastrá la cinta al capitán y el banderín al que patea los córners (y los tiros libres, cuando haya).</p>
+        </div>
+        <h3>Suplentes <small>soltá acá para sacar a uno</small></h3>
+        <div class="pl-banco" id="pl-banco" data-slot="banco"></div>
+      </section>
+      <section class="pl-sinergias-col">
+        <h3>Sinergias</h3>
+        <div id="pl-sinergias"></div>
+      </section>
     </div>
   </div>
 
