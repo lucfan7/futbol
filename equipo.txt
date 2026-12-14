@@ -1,0 +1,4 @@
+001,young Boys,pase
+002,parma,atajada
+003,united,aaa
+005,brighton,salto,0.5,1,1.5

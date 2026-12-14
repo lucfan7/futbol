@@ -1,0 +1,34 @@
+
+id,nombre,calidad,pais,equipo,media,pasiva,capitan,rol
+001,elias vinter,bronze,007,001,71,none,none,jugador
+002,riku matsuda,bronze,001,001,65,none,none,jugador
+003,ener valencia,plata,008,boca,75,none,none,jugador
+004,tim payne,bronze,new zeland,none,62,none,none,jugador
+005,mohamed,bronze,senegal,001,68,none,none,jugador
+006,jhonson,plata,eeuu,001,71,001,none,jugador
+007,hiro,plata,001,001,75,002,none,jugador
+008,vozinha,plata,cabo verde,none,71,none,001,arquero
+009,zion susuki,plata,001,002,75,none,none,arquero
+010,delparto,plata,italia,002,75,003,002,jugador
+011,maguire,oro,002,003,80,001,none,jugador
+012,keita,plata,afri,002,73,004,none,jugador
+013,modric,diamond,006,milan,90,002,006,jugador
+014,dovel,plata,003,001,73,005,none,jugador
+015,frimpong,oro,004,004,80,006,none,jugador
+016,vuskovic,oro,006,005,82,005,none,jugador
+017,dunk,plata,002,005,78,none,004,jugador
+018,mitoma,oro,001,005,81,007,none,jugador
+019,verbruggen,oro,004,005,81,008,none,arquero
+020,van dijk,diamond,004,004,90,007,003,jugador
+021,haaland,diamond,noruega,006,91,010,none,jugador
+022,yasin ayari,plata,007,005,77,none,none,jugador
+023,gvardiol,oro,006,006,85,006,none,jugador
+024,nicolas nanni,bronze,sanmarino,none,59,011,none,jugador
+025,benvenutti,bronze,sanmarino,none,55,none,none,jugador
+026,golinucci,bronze,sanmarino,none,58,none,005,jugador
+027,estupiñam,plata,008,milan,77,009,none,jugador
+028,angulo,plata,008,none,73,none,none,jugador
+029,caicedo,oro,008,chelsea,86,004,007,jugador
+030,kagu,bronze,001,001,60,009,none,jugador
+031,jhonson,plata,gales,none,77,011,none,jugador
+032,daniel,bronze,gales,none,67,012,none,jugador

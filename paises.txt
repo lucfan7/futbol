@@ -1,0 +1,13 @@
+id,pais,nombre,stat
+001,japon,Japón,pase
+002,inglaterra,Inglaterra,cabezazo
+003,francia,Francia,regate
+004,holanda,Holanda,defensa
+005,eeuu,Estados Unidos,salto
+006,croacia,Croacia,vision
+007,suecia,Suecia,salto
+008,ecuador,Ecuador,tiro
+009,new zeland,Nueva Zelanda,defensa
+010,senegal,Senegal,tiro
+011,cabo verde,Cabo Verde,atajada
+012,gales,Gales,pelota_parada

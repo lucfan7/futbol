@@ -1,0 +1,13 @@
+id,clave,nombre,efectos,descripcion
+001,ancla,Ancla,mover=1;quieto:defensa+10,Se mueve solo una casilla. Si no se mueve en el turno tiene +10 a defensa
+002,metavision,Metavisión,regla,Con la pelota ve un pase al espacio: un compañero pica una casilla adelante (o dos por la banda) para recibirlo. El rival no lo ve salvo que también controle a alguien con Metavisión
+003,central,Central,tapa=2,Cuando tapa un lado del arco el tiro a ese lado tiene −2 en vez de −1 (se suma con los otros defensores que lo tapan)
+004,recuperador,Recuperador,regla,Pelota libre (no la de un pase impreciso): si está a 2 casillas o menos la agarra él sí o sí. Si no está en la jugada aparece donde quedó la pelota y se la queda. Con dos Recuperadores: primero el que no está en la jugada; si no el más cercano (empate 50/50)
+005,torre,Torre,aereo+2,Un genio en el aire: +2 en todos los duelos aéreos (Salto)
+006,lateral,Lateral,regla,Si avanza hacia adelante por la banda (columna A o D) sigue una casilla más: primero gana el duelo con el que lo presiona y después con el que esté en la casilla siguiente
+007,duelista,Duelista,duelo+2,En los duelos 1 contra 1 tiene +2: regate o defensa sin ayuda, duelo aéreo sin segundo defensor, y mano a mano contra el arquero (o el arquero contra el que patea sin marca)
+008,vuelo,Vuelo,esquina+1,Arqueros: si el tiro o el cabezazo va a una esquina (al palo, arriba o abajo) tiene +1 en la Atajada
+009,sigilo,Sigilo,regla,Con la barra llena (2 cargas) cuando aparece para recibir un pase entra con humo: el rival no ve ese pase (salvo que su controlado tenga Metavisión). Junta una carga por cada turno en juego
+010,estrella,Estrella,regla,Con la barra llena (4 cargas) cuando tiene la pelota le da humo a 2 compañeros que reciben pase este turno y el siguiente (se corta si pierden la pelota). Junta una carga por cada turno en juego
+011,desmarcarse,Desmarcarse,pase+2,El pase que va a él tiene +2: cortarlo es más difícil. Si lo recibe afuera del área se saca de encima a su marcador y queda solo; en el área su marcador lo alcanza y le queda encima
+012,ballesta,Ballesta,tiro+2,Cuando la ballesta está cargada (3 cargas) su próximo tiro tiene +2 y la descarga. Junta una carga por cada turno en juego

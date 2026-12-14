@@ -1,0 +1,8 @@
+id,clave,nombre,efectos,descripcion
+001,voz_de_mando,Revelación,plata_bronce:tiradas+1;perdiendo:tiradas+2,Los jugadores de plata y bronce de su equipo tienen +1 en todas sus tiradas (+2 si van perdiendo)
+002,muralla,El peso del equipo,en_area:atajada+1,Si está en el área defendiendo su arquero tiene +1 en las tiradas para atajar (Atajada y Reflejos)
+003,titanes,Titanes,liverpool:defensa+1;holanda:defensa+1,Los de su equipo que juegan en el Liverpool tienen +1 en los duelos de Defensa y los holandeses +1 más (se suman)
+004,dominio_aereo,Dominio aéreo,aereo+1,Todo su equipo tiene +1 al Salto en los duelos aéreos (también contra el arquero que sale)
+005,garra,Garra,bronce:tiradas+1;perdiendo:tiradas+2,Los jugadores de bronce de su equipo tienen +1 en todas sus tiradas (+2 si van perdiendo)
+006,batuta,Batuta,opciones_min:4;croacia:tiro+1,Nadie de su equipo tiene menos de 4 opciones de pase (si su Visión da más quedan esas) y los croatas tienen +1 al Tiro
+007,hambre,Hambre,recupera:tirada+2;ecuador:tirada+3,Cuando su equipo recupera la pelota su próxima tirada tiene +2 (+3 si la hace un ecuatoriano)

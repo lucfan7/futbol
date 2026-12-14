@@ -1,0 +1,4 @@
+# Mazo con el que arranca cada partida del modo Jugar: los ids de data/jugadores.txt, separados por comas o renglones.
+# Hace falta por lo menos un arquero y 6 de campo (el primer arquero y los primeros 6 de campo son la plantilla inicial).
+008
+001,002,004,005,006,003

@@ -1,0 +1,7 @@
+# Corazones (vidas) con los que arrancás una partida del modo Jugar, según la directiva y la tolerancia que elijas.
+# Cada fila es una directiva y cada columna una tolerancia: abundante (la que más), moderada y crítica (la que menos).
+# Cambiá los números y listo: se lee cada vez que abrís la pantalla de elegir, sin recompilar. Mínimo 1 corazón.
+directiva,abundante,moderada,critica
+paciente,5,3,1
+ambiciosa,6,4,2
+exigente,7,5,3

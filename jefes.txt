@@ -1,0 +1,4 @@
+temporada,nombre,arquero,2,3,4,5,6,7,color1,color2,escudo
+1,Las Gaviotas,019,016,017,018,012,014,010,celeste,blanco,005
+2,Los Titanes,009,020,015,011,016,018,012,rojo,amarillo,clasico
+3,Los Galácticos,019,020,013,011,015,016,018,blanco,violeta,estrella
